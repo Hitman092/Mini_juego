@@ -1,0 +1,3310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Holder System — Caja de los Kwamis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #08080c;
+    --bg-card: #111218;
+    --bg-elevated: #171923;
+    --border: rgba(255, 255, 255, 0.09);
+    --border-strong: rgba(255, 255, 255, 0.18);
+    --text: #f3f4f6;
+    --text-muted: #9ca3af;
+    --accent: #e11d48;
+    --accent-glow: rgba(225, 29, 72, 0.45);
+    --gold: #eab308;
+    --gold-soft: rgba(234, 179, 8, 0.25);
+    --success: #22c55e;
+    --danger: #ef4444;
+    --purple: #a855f7;
+    --radius: 16px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    background: radial-gradient(circle at top center, #190d14 0%, #09090d 48%, #050508 100%);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    user-select: none;
+  }
+
+  /* Subtle starry / magical particles background */
+  .bg-aura {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      radial-gradient(600px circle at 50% 18%, var(--accent-glow), transparent 70%),
+      radial-gradient(500px circle at 85% 85%, rgba(234, 179, 8, 0.08), transparent 65%);
+    transition: background 0.6s ease;
+    opacity: 0.45;
+  }
+
+  .app-shell {
+    position: relative;
+    z-index: 1;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 14px 16px 40px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* TOP HEADER (Inspired by original Holder System) */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    background: rgba(17, 18, 24, 0.82);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+
+  .brand-block {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+
+  .brand-emblem {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ff3b5c, #b91c1c 70%, #450a0a);
+    border: 1.5px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 16px rgba(225, 29, 72, 0.4);
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .live-pill {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 2px 7px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    background: rgba(34, 197, 94, 0.12);
+    color: #4ade80;
+    cursor: pointer;
+  }
+
+  .live-pill.local {
+    border-color: rgba(234, 179, 8, 0.35);
+    background: rgba(234, 179, 8, 0.12);
+    color: #facc15;
+  }
+
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: pulseDot 1.6s infinite;
+  }
+
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.35; transform: scale(0.75); }
+  }
+
+  .confirmed-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 1px;
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .icon-btn, .pill-btn {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    height: 34px;
+    padding: 0 10px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+  }
+
+  .icon-btn:hover, .pill-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: var(--border-strong);
+  }
+
+  .pill-btn.primary {
+    background: var(--accent);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 4px 16px var(--accent-glow);
+  }
+
+  .pill-btn.primary:hover {
+    filter: brightness(1.1);
+  }
+
+  .lang-switch {
+    display: inline-flex;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    height: 34px;
+  }
+
+  .lang-switch button {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 0 9px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+  }
+
+  .lang-switch button.active {
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+  }
+
+  /* HOLDERS MIRACULER STATUS STRIP (Original feature) */
+  .status-strip {
+    background: rgba(17, 18, 24, 0.72);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 9px 12px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .status-strip-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .status-dots {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .status-dot-item {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.03);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .status-dot-item:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-strong);
+  }
+
+  .status-dot-item.claimed {
+    background: rgba(34, 197, 94, 0.16);
+    border-color: rgba(34, 197, 94, 0.45);
+    color: #4ade80;
+  }
+
+  .status-dot-item.mine {
+    background: rgba(234, 179, 8, 0.22);
+    border-color: var(--gold);
+    color: var(--gold);
+    box-shadow: 0 0 10px rgba(234, 179, 8, 0.3);
+  }
+
+  /* NAVIGATION TABS (shown after box unlocks) */
+  .nav-tabs {
+    display: none;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+    background: rgba(17, 18, 24, 0.8);
+    padding: 6px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+  }
+
+  .nav-tabs.visible {
+    display: grid;
+  }
+
+  .nav-tab {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 8px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .nav-tab.active {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: var(--border-strong);
+    color: #fff;
+  }
+
+  .nav-badge {
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(225, 29, 72, 0.25);
+    color: #fda4af;
+  }
+
+  /* SCREENS */
+  .screen {
+    display: none;
+    animation: fadeInUp 0.45s ease;
+  }
+
+  .screen.active {
+    display: block;
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* =========================================================
+     STEP 1: MARINETTE'S MIRACLE BOX (CLOSED) + FINGERPRINT
+  ========================================================= */
+  .box-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 10px 28px;
+    text-align: center;
+    min-height: 68vh;
+  }
+
+  .box-eyebrow {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+
+  .box-heading {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+  }
+
+  .box-sub {
+    font-size: 13px;
+    color: var(--text-muted);
+    max-width: 400px;
+    margin-bottom: 24px;
+  }
+
+  /* Octagonal Marinette Miracle Box */
+  .miracle-box-wrapper {
+    position: relative;
+    width: 310px;
+    height: 310px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 24px;
+    transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+  }
+
+  .miracle-box-wrapper.opening {
+    transform: scale(1.22) rotate(18deg);
+    opacity: 0;
+    filter: brightness(2);
+  }
+
+  .box-glow-ring {
+    position: absolute;
+    inset: -18px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(225, 29, 72, 0.35), rgba(234, 179, 8, 0.12) 55%, transparent 72%);
+    animation: breatheGlow 3.2s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes breatheGlow {
+    0%, 100% { transform: scale(0.95); opacity: 0.7; }
+    50% { transform: scale(1.06); opacity: 1; }
+  }
+
+  .miracle-box-svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 20px 42px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 24px rgba(225, 29, 72, 0.32));
+  }
+
+  /* Fingerprint Sensor overlaid cleanly at center of Marinette's Box */
+  .sensor-core {
+    position: absolute;
+    width: 122px;
+    height: 122px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 45%, #191016, #09080c 78%);
+    border: 2px solid rgba(234, 179, 8, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    touch-action: none;
+    box-shadow: inset 0 0 22px rgba(225, 29, 72, 0.35), 0 0 22px rgba(0, 0, 0, 0.85);
+    transition: transform 0.15s ease, box-shadow 0.25s ease;
+    overflow: hidden;
+  }
+
+  .sensor-core:active, .sensor-core.scanning {
+    transform: scale(0.96);
+    box-shadow: inset 0 0 32px rgba(225, 29, 72, 0.65), 0 0 32px rgba(234, 179, 8, 0.55);
+  }
+
+  .sensor-progress-svg {
+    position: absolute;
+    inset: -3px;
+    width: calc(100% + 6px);
+    height: calc(100% + 6px);
+    transform: rotate(-90deg);
+    pointer-events: none;
+  }
+
+  .sensor-progress-bg {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.08);
+    stroke-width: 5;
+  }
+
+  .sensor-progress-bar {
+    fill: none;
+    stroke: #facc15;
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-dasharray: 365;
+    stroke-dashoffset: 365;
+    transition: stroke-dashoffset 0.05s linear;
+    filter: drop-shadow(0 0 6px #facc15);
+  }
+
+  .fingerprint-icon {
+    width: 56px;
+    height: 56px;
+    stroke: #fda4af;
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: stroke 0.2s;
+    z-index: 2;
+  }
+
+  .sensor-core.scanning .fingerprint-icon {
+    stroke: #fde047;
+  }
+
+  .scan-laser {
+    position: absolute;
+    left: 10%;
+    width: 80%;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #fde047, #fb7185, #fde047, transparent);
+    box-shadow: 0 0 12px #fde047;
+    top: -10%;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .sensor-core.scanning .scan-laser {
+    opacity: 1;
+    animation: laserSweep 0.9s ease-in-out infinite alternate;
+  }
+
+  @keyframes laserSweep {
+    0% { top: 14%; }
+    100% { top: 82%; }
+  }
+
+  .scan-status-text {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    min-height: 20px;
+    margin-bottom: 6px;
+  }
+
+  .scan-hint-text {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .scan-percent {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 0.08em;
+    margin-top: 6px;
+    min-height: 16px;
+  }
+
+  /* =========================================================
+     STEP 2: KWAMI ROULETTE DIAL + KWAMI DETAILS CARD
+  ========================================================= */
+  .roulette-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  @media (min-width: 820px) {
+    .roulette-layout {
+      grid-template-columns: 1.05fr 0.95fr;
+      align-items: start;
+    }
+  }
+
+  .card {
+    background: rgba(17, 18, 24, 0.85);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 18px;
+  }
+
+  .wheel-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .wheel-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 3px;
+  }
+
+  .wheel-subtitle {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+  }
+
+  .dial-stage {
+    position: relative;
+    width: 320px;
+    height: 320px;
+    max-width: 86vw;
+    max-height: 86vw;
+    margin: 4px auto 14px;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .dial-stage:active {
+    cursor: grabbing;
+  }
+
+  /* Top golden pointer indicator */
+  .dial-pointer {
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 9px solid transparent;
+    border-right: 9px solid transparent;
+    border-top: 14px solid var(--gold);
+    filter: drop-shadow(0 0 8px rgba(234, 179, 8, 0.8));
+    z-index: 15;
+    pointer-events: none;
+  }
+
+  .dial-ring-bg {
+    position: absolute;
+    inset: 6px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at center, #141118 0%, #141118 39%, #231016 40%, #160a0e 78%, #2a0d16 100%);
+    border: 2px solid rgba(234, 179, 8, 0.35);
+    box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.85), 0 0 28px rgba(225, 29, 72, 0.16);
+    pointer-events: none;
+  }
+
+  .dial-rotor {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    will-change: transform;
+  }
+
+  .kwami-node {
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    margin-left: -22px;
+    margin-top: -22px;
+    border-radius: 50%;
+    background: #171923;
+    border: 1.5px solid rgba(255, 255, 255, 0.16);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.2s ease, opacity 0.25s ease, filter 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  }
+
+  .kwami-node svg {
+    width: 24px;
+    height: 24px;
+    pointer-events: none;
+  }
+
+  .kwami-node.selected {
+    border-color: #fff;
+    box-shadow: 0 0 0 3px var(--node-color, var(--accent)), 0 0 22px var(--node-color, var(--accent));
+    z-index: 6;
+  }
+
+  /* CLAIMED BY SOMEONE ELSE -> MORE OPAQUE / FADED as requested */
+  .kwami-node.claimed {
+    opacity: 0.24;
+    filter: grayscale(88%) brightness(0.75);
+    border-style: dashed;
+  }
+
+  .kwami-node.claimed.selected {
+    opacity: 0.42;
+    filter: grayscale(72%) brightness(0.85);
+    box-shadow: 0 0 0 2px rgba(255,255,255,0.4);
+  }
+
+  .kwami-node-check {
+    position: absolute;
+    bottom: -3px;
+    right: -3px;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: #111827;
+    border: 1px solid #4ade80;
+    color: #4ade80;
+    font-size: 9px;
+    font-weight: 800;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .kwami-node.claimed .kwami-node-check {
+    display: flex;
+  }
+
+  /* Center Hub inside the Roulette */
+  .dial-hub {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 122px;
+    height: 122px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #241926, #0d0d13 78%);
+    border: 2px solid var(--accent);
+    box-shadow: 0 0 26px var(--accent-glow), inset 0 0 20px rgba(0, 0, 0, 0.7);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    z-index: 10;
+    cursor: pointer;
+    transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.15s ease;
+  }
+
+  .dial-hub:active {
+    transform: translate(-50%, -50%) scale(0.95);
+  }
+
+  .dial-hub.claimed-hub {
+    opacity: 0.65;
+    filter: grayscale(65%);
+  }
+
+  .hub-svg-wrap {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 3px;
+  }
+
+  .hub-svg-wrap svg {
+    width: 40px;
+    height: 40px;
+  }
+
+  .hub-name {
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+
+  .hub-status {
+    font-size: 10px;
+    font-weight: 700;
+    margin-top: 2px;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .dial-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+  }
+
+  /* KWAMI INFO & STRENGTHS PANEL */
+  .kwami-info-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .kwami-big-badge {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 2px solid var(--accent);
+    box-shadow: 0 0 22px var(--accent-glow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.3s ease;
+  }
+
+  .kwami-big-badge.claimed-badge {
+    opacity: 0.35;
+    filter: grayscale(85%);
+  }
+
+  .kwami-big-badge svg {
+    width: 38px;
+    height: 38px;
+  }
+
+  .kwami-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .kwami-name-big {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .kwami-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .kwami-tag.occupied {
+    background: rgba(239, 68, 68, 0.16);
+    border-color: rgba(239, 68, 68, 0.45);
+    color: #fca5a5;
+  }
+
+  .kwami-tag.available {
+    background: rgba(34, 197, 94, 0.15);
+    border-color: rgba(34, 197, 94, 0.4);
+    color: #86efac;
+  }
+
+  .kwami-miraculous-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+
+  .kwami-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .meta-box {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 9px 11px;
+  }
+
+  .meta-box.full {
+    grid-column: 1 / -1;
+  }
+
+  .meta-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-muted);
+    margin-bottom: 3px;
+  }
+
+  .meta-value {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .phrase-quote {
+    font-style: italic;
+    color: #fde68a;
+  }
+
+  /* STRENGTHS BARS */
+  .stats-section {
+    margin-bottom: 16px;
+  }
+
+  .stats-heading {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-bottom: 9px;
+  }
+
+  .stat-row {
+    margin-bottom: 9px;
+  }
+
+  .stat-row-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .stat-track {
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+  }
+
+  .stat-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), #facc15);
+    transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .occupied-banner {
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: #fecaca;
+    margin-bottom: 12px;
+    display: none;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .occupied-banner.visible {
+    display: flex;
+  }
+
+  .choose-cta {
+    width: 100%;
+    padding: 13px 16px;
+    border-radius: 13px;
+    border: none;
+    background: linear-gradient(135deg, var(--accent), #b91c1c);
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 22px var(--accent-glow);
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .choose-cta:hover:not(:disabled) {
+    transform: translateY(-1px);
+    filter: brightness(1.08);
+  }
+
+  .choose-cta:disabled {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-muted);
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  /* =========================================================
+     STEP 3: AKUMATIZED VILLAINS & PURIFICATION MINI-GAME
+  ========================================================= */
+  .hero-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 16px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(225, 29, 72, 0.16), rgba(17, 18, 24, 0.92));
+    border: 1px solid var(--border-strong);
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .hero-banner-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .avatar-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #1f2230;
+    border: 2px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .avatar-circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .hero-pts-pill {
+    background: rgba(234, 179, 8, 0.16);
+    border: 1px solid rgba(234, 179, 8, 0.4);
+    color: #fde047;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+
+  .section-head h2 {
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .section-head p {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .villains-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+    gap: 12px;
+  }
+
+  .villain-card {
+    background: rgba(17, 18, 24, 0.88);
+    border: 1px solid rgba(168, 85, 247, 0.3);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+
+  .villain-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(168, 85, 247, 0.65);
+  }
+
+  .villain-card.purified {
+    border-color: rgba(34, 197, 94, 0.35);
+    background: rgba(17, 24, 20, 0.72);
+  }
+
+  .villain-top {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+
+  .villain-emblem {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: radial-gradient(circle at 30% 30%, rgba(168, 85, 247, 0.35), rgba(15, 10, 26, 0.95));
+    border: 1px solid rgba(168, 85, 247, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+
+  .villain-card.purified .villain-emblem {
+    background: radial-gradient(circle at 30% 30%, rgba(34, 197, 94, 0.28), rgba(10, 24, 16, 0.95));
+    border-color: rgba(34, 197, 94, 0.45);
+  }
+
+  .villain-name {
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  .villain-civil {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .villain-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    padding: 3px 8px;
+    border-radius: 999px;
+    width: fit-content;
+  }
+
+  .villain-status-badge.akuma {
+    background: rgba(168, 85, 247, 0.2);
+    border: 1px solid rgba(168, 85, 247, 0.5);
+    color: #d8b4fe;
+  }
+
+  .villain-status-badge.pure {
+    background: rgba(34, 197, 94, 0.16);
+    border: 1px solid rgba(34, 197, 94, 0.45);
+    color: #86efac;
+  }
+
+  .villain-details {
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .villain-details strong {
+    color: var(--text);
+  }
+
+  .purify-btn {
+    margin-top: auto;
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 11px;
+    border: none;
+    background: linear-gradient(135deg, #9333ea, #e11d48);
+    color: #fff;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .purify-btn:hover {
+    filter: brightness(1.12);
+  }
+
+  .purify-btn.replay {
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  /* =========================================================
+     REGISTRY / HOLDERS LIST
+  ========================================================= */
+  .registry-controls {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+
+  .input-field {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px 12px;
+    color: #fff;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .input-field:focus {
+    border-color: var(--gold);
+  }
+
+  .holders-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .holder-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .holder-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .holder-meta-name {
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .holder-meta-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .holder-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* =========================================================
+     MODALS (Profile, Mini-game, Invite, Firebase Config)
+  ========================================================= */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 4, 8, 0.82);
+    backdrop-filter: blur(8px);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+    animation: fadeIn 0.2s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .modal-card {
+    background: #12131b;
+    border: 1px solid var(--border-strong);
+    border-radius: 22px;
+    width: 100%;
+    max-width: 460px;
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: 20px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+    position: relative;
+  }
+
+  .modal-card.wide {
+    max-width: 560px;
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .modal-title {
+    font-size: 17px;
+    font-weight: 800;
+  }
+
+  .close-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.05);
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .form-group {
+    margin-bottom: 14px;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .avatar-picker-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .emoji-grid {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+
+  .emoji-opt {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.04);
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .emoji-opt.selected {
+    border-color: var(--gold);
+    background: rgba(234, 179, 8, 0.18);
+  }
+
+  /* MINI-GAME ARENA */
+  .game-phase-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(168, 85, 247, 0.22);
+    border: 1px solid rgba(168, 85, 247, 0.5);
+    color: #e9d5ff;
+    margin-bottom: 10px;
+  }
+
+  .phase1-box {
+    text-align: center;
+    padding: 14px 8px;
+  }
+
+  .cursed-object-btn {
+    width: 148px;
+    height: 148px;
+    border-radius: 50%;
+    border: 3px solid #a855f7;
+    background: radial-gradient(circle at 35% 30%, #3b0764, #090512 80%);
+    box-shadow: 0 0 38px rgba(168, 85, 247, 0.55);
+    font-size: 58px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 14px auto;
+    transition: transform 0.08s ease;
+    position: relative;
+    touch-action: manipulation;
+  }
+
+  .cursed-object-btn:active {
+    transform: scale(0.9);
+  }
+
+  .cursed-object-btn.hit {
+    animation: hitShake 0.18s ease;
+    border-color: #facc15;
+    box-shadow: 0 0 46px rgba(250, 204, 21, 0.7);
+  }
+
+  @keyframes hitShake {
+    0% { transform: translate(0,0) scale(0.94); }
+    25% { transform: translate(-7px, 4px) rotate(-5deg); }
+    50% { transform: translate(7px, -4px) rotate(5deg); }
+    100% { transform: translate(0,0) scale(1); }
+  }
+
+  .bar-wrap {
+    margin: 10px 0;
+  }
+
+  .bar-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .hp-track {
+    height: 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.09);
+    overflow: hidden;
+  }
+
+  .hp-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #9333ea, #ec4899);
+    transition: width 0.12s ease;
+  }
+
+  .timer-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #22c55e, #eab308, #ef4444);
+    transition: width 0.1s linear;
+  }
+
+  .akuma-canvas-wrap {
+    position: relative;
+    width: 100%;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(168, 85, 247, 0.45);
+    background: radial-gradient(circle at center, #1d1030, #08060e);
+    margin: 10px 0;
+  }
+
+  #akumaCanvas {
+    display: block;
+    width: 100%;
+    height: 290px;
+    cursor: crosshair;
+    touch-action: none;
+  }
+
+  .victory-box {
+    text-align: center;
+    padding: 18px 8px;
+  }
+
+  .victory-butterfly {
+    font-size: 56px;
+    display: inline-block;
+    animation: floatUp 1.8s ease-in-out infinite alternate;
+    filter: drop-shadow(0 0 22px rgba(255, 255, 255, 0.9));
+  }
+
+  @keyframes floatUp {
+    from { transform: translateY(4px) scale(0.96); }
+    to { transform: translateY(-8px) scale(1.06); }
+  }
+
+  /* TRANSFORMATION OVERLAY FLASH */
+  .transform-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 24px;
+    background: radial-gradient(circle, var(--accent-glow), rgba(7, 7, 12, 0.96) 70%);
+    backdrop-filter: blur(10px);
+  }
+
+  .transform-overlay.show {
+    display: flex;
+    animation: fadeIn 0.25s ease;
+  }
+
+  .transform-phrase {
+    font-size: 28px;
+    font-weight: 800;
+    color: #fff;
+    text-shadow: 0 0 28px var(--accent);
+    margin: 14px 0 6px;
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(90px);
+    background: #181a24;
+    border: 1px solid var(--border-strong);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 300;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    max-width: 90vw;
+    text-align: center;
+  }
+
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .code-textarea {
+    width: 100%;
+    min-height: 125px;
+    background: #0a0b10;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: #a7f3d0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    padding: 10px;
+    resize: vertical;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 28px 16px;
+    color: var(--text-muted);
+    font-size: 13px;
+    border: 1px dashed var(--border);
+    border-radius: 14px;
+  }
+</style>
+</head>
+<body>
+<div class="bg-aura" id="bgAura"></div>
+
+<div class="app-shell">
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="brand-block">
+      <div class="brand-emblem" title="Miracle Box">
+        <svg viewBox="0 0 36 36" width="22" height="22">
+          <circle cx="18" cy="18" r="14" fill="none" stroke="#fde047" stroke-width="1.5"/>
+          <circle cx="18" cy="10" r="2.6" fill="#09090d"/>
+          <circle cx="11" cy="17" r="2.4" fill="#09090d"/>
+          <circle cx="25" cy="17" r="2.4" fill="#09090d"/>
+          <circle cx="14" cy="25" r="2.4" fill="#09090d"/>
+          <circle cx="22" cy="25" r="2.4" fill="#09090d"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">
+          <span>Holder System</span>
+          <button class="live-pill local" id="syncBadge" onclick="openFirebaseModal()" title="Configurar sincronización en tiempo real">
+            <span class="live-dot"></span>
+            <span id="syncBadgeText">LOCAL</span>
+          </button>
+        </div>
+        <div class="confirmed-sub" id="confirmedCounter">Confirmados 0 de 19</div>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="pill-btn" onclick="openInviteModal()" id="btnInviteTop">
+        <span>➜</span> <span data-i18n="invite">Invitar</span>
+      </button>
+      <button class="icon-btn" onclick="openFirebaseModal()" title="Multijugador Firebase">☁️</button>
+      <div class="lang-switch">
+        <button id="langES" class="active" onclick="setLang('es')">ES</button>
+        <button id="langEN" onclick="setLang('en')">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HOLDERS MIRACULER STRIP -->
+  <section class="status-strip">
+    <div class="status-strip-label">Holders Miraculer</div>
+    <div class="status-dots" id="statusDots"></div>
+    <button class="icon-btn" style="height:26px;font-size:11px;padding:0 8px;" onclick="returnToLock()" title="Cerrar caja">↺</button>
+  </section>
+
+  <!-- NAVIGATION TABS (Visible once box is unlocked) -->
+  <nav class="nav-tabs" id="mainTabs">
+    <button class="nav-tab active" data-tab="roulette" onclick="switchTab('roulette')">
+      <span>◎</span> <span data-i18n="tabBox">Caja & Kwamis</span>
+    </button>
+    <button class="nav-tab" data-tab="akuma" onclick="switchTab('akuma')">
+      <span>🦋</span> <span data-i18n="tabAkuma">Akumatizados</span>
+      <span class="nav-badge" id="akumaCountBadge">8</span>
+    </button>
+    <button class="nav-tab" data-tab="registry" onclick="switchTab('registry')">
+      <span>▦</span> <span data-i18n="tabRegistry">Registro</span>
+      <span class="nav-badge" id="registryCountBadge">0</span>
+    </button>
+  </nav>
+
+  <!-- =========================================================
+       SCREEN 1: MARINETTE'S MIRACLE BOX + BIOMETRIC SCANNER
+  ========================================================= -->
+  <main class="screen active" id="screenLock">
+    <div class="box-stage">
+      <div class="box-eyebrow" data-i18n="boxEyebrow">Caja de los Prodigios · Guardiana</div>
+      <h1 class="box-heading" data-i18n="identityTitle">Verificación de identidad</h1>
+      <p class="box-sub" data-i18n="identityDesc">
+        Coloca tu dedo sobre el sello de la Caja de Marinette y mantén presionado hasta completar el escaneo para abrir la caja.
+      </p>
+
+      <div class="miracle-box-wrapper" id="miracleBoxWrapper">
+        <div class="box-glow-ring"></div>
+
+        <!-- Marinette's Octagonal Red, Black & Gold Miracle Box SVG -->
+        <svg class="miracle-box-svg" viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="boxRedGrad" cx="45%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#f43f5e"/>
+              <stop offset="48%" stop-color="#be123c"/>
+              <stop offset="88%" stop-color="#7f1d1d"/>
+              <stop offset="100%" stop-color="#450a0a"/>
+            </radialGradient>
+            <linearGradient id="goldTrim" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="50%" stop-color="#eab308"/>
+              <stop offset="100%" stop-color="#a16207"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Outer Octagon Base -->
+          <polygon points="102,16 218,16 304,102 304,218 218,304 102,304 16,218 16,102"
+                   fill="#14070a" stroke="url(#goldTrim)" stroke-width="5"/>
+
+          <!-- Inner Red Lacquered Lid -->
+          <polygon points="108,28 212,28 292,108 292,212 212,292 108,292 28,212 28,108"
+                   fill="url(#boxRedGrad)" stroke="#09090d" stroke-width="4"/>
+
+          <!-- Gold decorative panel dividers (Marinette box geometry) -->
+          <g stroke="url(#goldTrim)" stroke-width="1.6" opacity="0.65">
+            <line x1="160" y1="28" x2="160" y2="292"/>
+            <line x1="28" y1="160" x2="292" y2="160"/>
+            <line x1="68" y1="68" x2="252" y2="252"/>
+            <line x1="252" y1="68" x2="68" y2="252"/>
+          </g>
+
+          <!-- Iconic Black Ladybug Spots around Marinette's Miracle Box -->
+          <g fill="#0c0a0f" stroke="#291218" stroke-width="1.5">
+            <circle cx="160" cy="54" r="14"/>
+            <circle cx="160" cy="266" r="14"/>
+            <circle cx="54" cy="160" r="14"/>
+            <circle cx="266" cy="160" r="14"/>
+            <circle cx="88" cy="88" r="12"/>
+            <circle cx="232" cy="88" r="12"/>
+            <circle cx="88" cy="232" r="12"/>
+            <circle cx="232" cy="232" r="12"/>
+          </g>
+
+          <!-- Gold Inner Medallion Frame -->
+          <circle cx="160" cy="160" r="76" fill="#0b090e" stroke="url(#goldTrim)" stroke-width="4"/>
+          <circle cx="160" cy="160" r="68" fill="none" stroke="rgba(225,29,72,0.55)" stroke-width="2" stroke-dasharray="6 5"/>
+        </svg>
+
+        <!-- Center Biometric Fingerprint Sensor -->
+        <div class="sensor-core" id="fingerprintSensor" role="button" aria-label="Fingerprint sensor">
+          <svg class="sensor-progress-svg" viewBox="0 0 128 128">
+            <circle class="sensor-progress-bg" cx="64" cy="64" r="58"/>
+            <circle class="sensor-progress-bar" id="sensorProgressBar" cx="64" cy="64" r="58"/>
+          </svg>
+          <div class="scan-laser"></div>
+          <svg class="fingerprint-icon" viewBox="0 0 24 24">
+            <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/>
+            <path d="M14 13.12c0 2.38 0 6.38-1 8.88"/>
+            <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/>
+            <path d="M2 12a10 10 0 0 1 18-6"/>
+            <path d="M2 16h.01"/>
+            <path d="M21.8 16c.2-2 .131-5.354 0-6"/>
+            <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/>
+            <path d="M8.65 22c.21-.66.45-1.32.57-2"/>
+            <path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="scan-status-text" id="scanStatusText" data-i18n="placeFinger">Coloca tu dedo en el sensor</div>
+      <div class="scan-hint-text" id="scanHintText" data-i18n="holdUntil">Mantén presionado hasta completar el escaneo</div>
+      <div class="scan-percent" id="scanPercent"></div>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       SCREEN 2: KWAMI ROULETTE + STRENGTHS CARD
+  ========================================================= -->
+  <section class="screen" id="screenRoulette">
+    <div class="roulette-layout">
+      <!-- Left: Interactive Circular Roulette -->
+      <div class="card wheel-panel">
+        <div class="wheel-title" data-i18n="chooseMiraculer">Elige un Miraculer</div>
+        <div class="wheel-subtitle" data-i18n="dragToSpin">Arrastra para girar · Toca el ícono resaltado para elegir</div>
+
+        <div class="dial-stage" id="dialStage">
+          <div class="dial-pointer"></div>
+          <div class="dial-ring-bg"></div>
+          <div class="dial-rotor" id="dialRotor"></div>
+
+          <div class="dial-hub" id="dialHub" onclick="onHubTap()">
+            <div class="hub-svg-wrap" id="hubSvg"></div>
+            <div class="hub-name" id="hubName">Tikki</div>
+            <div class="hub-status" id="hubStatus">DISPONIBLE</div>
+          </div>
+        </div>
+
+        <div class="dial-controls">
+          <button class="pill-btn" onclick="stepKwami(-1)">◀</button>
+          <button class="pill-btn" onclick="spinRandomKwami()">🎲 <span data-i18n="random">Aleatorio</span></button>
+          <button class="pill-btn" onclick="stepKwami(1)">▶</button>
+        </div>
+      </div>
+
+      <!-- Right: Active Kwami Information & Strengths -->
+      <div class="card" id="kwamiDetailCard">
+        <div class="kwami-info-header">
+          <div class="kwami-big-badge" id="detailBadge"></div>
+          <div style="flex:1;">
+            <div class="kwami-title-row">
+              <div class="kwami-name-big" id="detailName">Tikki</div>
+              <span class="kwami-tag available" id="detailAvailTag">DISPONIBLE</span>
+            </div>
+            <div class="kwami-miraculous-sub" id="detailMiraculous">Prodigio de la Mariquita · Aretes</div>
+          </div>
+        </div>
+
+        <div class="occupied-banner" id="occupiedBanner">
+          <span>🔒</span>
+          <span id="occupiedBannerText">Este Kwami ya fue elegido por otro portador.</span>
+        </div>
+
+        <div class="kwami-meta-grid">
+          <div class="meta-box">
+            <div class="meta-label" data-i18n="lblConcept">Concepto</div>
+            <div class="meta-value" id="detailConcept">Creación</div>
+          </div>
+          <div class="meta-box">
+            <div class="meta-label" data-i18n="lblFood">Alimento Favorito</div>
+            <div class="meta-value" id="detailFood">Galletas</div>
+          </div>
+          <div class="meta-box full">
+            <div class="meta-label" data-i18n="lblAbility">Habilidad Especial</div>
+            <div class="meta-value" id="detailAbility">Amuleto Encantado (Lucky Charm)</div>
+          </div>
+          <div class="meta-box full">
+            <div class="meta-label" data-i18n="lblPhrase">Frase de Invocación</div>
+            <div class="meta-value phrase-quote" id="detailPhrase">“¡Tikki, puntos fuera!”</div>
+          </div>
+        </div>
+
+        <div class="stats-section">
+          <div class="stats-heading" data-i18n="lblStrengths">Fortalezas del Kwami</div>
+          <div class="stat-row">
+            <div class="stat-row-top">
+              <span data-i18n="statPower">Poder</span>
+              <span id="statPowerVal">95/100</span>
+            </div>
+            <div class="stat-track"><div class="stat-fill" id="statPowerBar" style="width:95%"></div></div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-row-top">
+              <span data-i18n="statAgility">Agilidad</span>
+              <span id="statAgilityVal">92/100</span>
+            </div>
+            <div class="stat-track"><div class="stat-fill" id="statAgilityBar" style="width:92%"></div></div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-row-top">
+              <span data-i18n="statStrategy">Estrategia</span>
+              <span id="statStrategyVal">98/100</span>
+            </div>
+            <div class="stat-track"><div class="stat-fill" id="statStrategyBar" style="width:98%"></div></div>
+          </div>
+        </div>
+
+        <button class="choose-cta" id="btnChooseKwami" onclick="openProfileModal()">
+          <span>✨</span> <span id="btnChooseLabel">Elegir este Kwami</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SCREEN 3: AKUMATIZED CHARACTERS & PURIFICATION MINI-GAME
+  ========================================================= -->
+  <section class="screen" id="screenAkuma">
+    <div class="hero-banner" id="activeHeroBanner" style="display:none;">
+      <div class="hero-banner-left">
+        <div class="avatar-circle" id="bannerAvatar">🐞</div>
+        <div>
+          <div style="font-size:14px;font-weight:800;" id="bannerHolderName">Portador</div>
+          <div style="font-size:12px;color:var(--text-muted);" id="bannerHolderKwami">Kwami: Tikki</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div class="hero-pts-pill" id="bannerHeroPoints">⭐ 0 pts</div>
+        <button class="pill-btn" onclick="triggerTransformOverlay()" data-i18n="transformBtn">⚡ Transformarse</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <div>
+          <h2 data-i18n="akumaTitle">Personajes Akumatizados</h2>
+          <p data-i18n="akumaSub">Rompe el objeto corrupto y atrapa la mariposa oscura para desakumatizar a París (+150 pts).</p>
+        </div>
+        <button class="pill-btn" onclick="resetAkumatized()" data-i18n="respawnAkumas">↺ Reactivar Akumas</button>
+      </div>
+
+      <div class="villains-grid" id="villainsGrid"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SCREEN 4: GLOBAL HOLDERS REGISTRY
+  ========================================================= -->
+  <section class="screen" id="screenRegistry">
+    <div class="card">
+      <div class="section-head">
+        <div>
+          <h2 data-i18n="registryTitle">Registro de Portadores</h2>
+          <p data-i18n="registrySub">Personas que han reclamado un Kwami y su puntaje de purificación.</p>
+        </div>
+        <button class="pill-btn primary" onclick="openInviteModal()">➜ <span data-i18n="shareRoom">Compartir</span></button>
+      </div>
+
+      <div class="registry-controls">
+        <input type="text" class="input-field" style="flex:1;min-width:170px;" id="registrySearch" placeholder="Buscar portador..." oninput="renderRegistry()"/>
+        <select class="input-field" id="registryFilterKwami" onchange="renderRegistry()">
+          <option value="">Todos los Kwamis</option>
+        </select>
+      </div>
+
+      <div class="holders-list" id="holdersList"></div>
+    </div>
+  </section>
+</div>
+
+<!-- =========================================================
+     MODAL 1: YOUR PROFILE (Register Holder for chosen Kwami)
+========================================================= -->
+<div class="modal-backdrop" id="profileModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div class="modal-title" data-i18n="yourProfile">Tu perfil</div>
+      <button class="close-btn" onclick="closeModal('profileModal')">✕</button>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid var(--border);margin-bottom:14px;">
+      <div id="profileKwamiIcon" style="width:34px;height:34px;display:flex;align-items:center;justify-content:center;"></div>
+      <div>
+        <div style="font-size:13px;font-weight:700;" id="profileKwamiName">Tikki</div>
+        <div style="font-size:11px;color:var(--text-muted);" id="profileKwamiSub">Prodigio de la Mariquita</div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" data-i18n="lblName">Nombre</label>
+      <input type="text" class="input-field" style="width:100%;" id="holderNameInput" maxlength="28" placeholder="Ej: Marinette / Tu nombre"/>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" data-i18n="lblProfileIcon">Ícono de perfil</label>
+      <div class="avatar-picker-row">
+        <div class="avatar-circle" id="profilePreviewCircle" style="width:56px;height:56px;font-size:26px;">🐞</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <label class="pill-btn" style="cursor:pointer;">
+            <span data-i18n="chooseImage">Elegir imagen</span>
+            <input type="file" id="profileImageInput" accept="image/*" style="display:none;" onchange="handleProfileImage(event)"/>
+          </label>
+          <button class="pill-btn" type="button" onclick="removeProfileImage()" data-i18n="removeImage">Quitar imagen</button>
+        </div>
+      </div>
+      <div class="emoji-grid" id="emojiPicker"></div>
+    </div>
+
+    <button class="choose-cta" onclick="confirmHolderRegistration()">
+      <span>✓</span> <span data-i18n="doneConfirm">Confirmar y abrir misiones</span>
+    </button>
+  </div>
+</div>
+
+<!-- =========================================================
+     MODAL 2: DE-AKUMATIZATION MINI-GAME (2 PHASES)
+========================================================= -->
+<div class="modal-backdrop" id="gameModal">
+  <div class="modal-card wide">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="gameVillainTitle">Purificar a Volpina</div>
+        <div style="font-size:11px;color:var(--text-muted);" id="gameVillainSub">Objeto akumatizado: Collar de zorro</div>
+      </div>
+      <button class="close-btn" onclick="closeGameModal()">✕</button>
+    </div>
+
+    <!-- Phase 1: Break Cursed Object -->
+    <div id="gamePhase1" class="phase1-box">
+      <div class="game-phase-pill" data-i18n="phase1Tag">FASE 1 · ROMPE EL OBJETO AKUMATIZADO</div>
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:8px;" data-i18n="phase1Instr">
+        ¡Toca rápidamente el objeto corrupto para quebrarlo antes de que se acabe el tiempo!
+      </p>
+
+      <div class="bar-wrap">
+        <div class="bar-labels">
+          <span data-i18n="objDurability">Resistencia del objeto</span>
+          <span id="p1HpText">100%</span>
+        </div>
+        <div class="hp-track"><div class="hp-fill" id="p1HpBar" style="width:100%"></div></div>
+      </div>
+
+      <button class="cursed-object-btn" id="cursedObjectBtn" onclick="hitCursedObject()">
+        <span id="cursedObjectEmoji">🦊</span>
+      </button>
+
+      <div class="bar-wrap">
+        <div class="bar-labels">
+          <span data-i18n="timeRemaining">Tiempo restante</span>
+          <span id="p1TimerText">12.0s</span>
+        </div>
+        <div class="hp-track"><div class="timer-fill" id="p1TimerBar" style="width:100%"></div></div>
+      </div>
+    </div>
+
+    <!-- Phase 2: Catch the Akuma Butterfly -->
+    <div id="gamePhase2" style="display:none;text-align:center;">
+      <div class="game-phase-pill" data-i18n="phase2Tag">FASE 2 · ATRAPA Y PURIFICA EL AKUMA</div>
+      <p style="font-size:12px;color:var(--text-muted);margin-bottom:6px;" data-i18n="phase2Instr">
+        ¡Toca la mariposa oscura 3 veces para encerrarla con tu energía purificadora!
+      </p>
+
+      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:4px;">
+        <span id="p2HitsText">Capturas: 0 / 3</span>
+        <span id="p2TimerText">18.0s</span>
+      </div>
+
+      <div class="akuma-canvas-wrap">
+        <canvas id="akumaCanvas" width="500" height="290"></canvas>
+      </div>
+    </div>
+
+    <!-- Victory / Defeat Screen -->
+    <div id="gameResult" class="victory-box" style="display:none;">
+      <div class="victory-butterfly" id="resultIcon">🦋</div>
+      <h3 style="font-size:20px;font-weight:800;margin:10px 0 6px;" id="resultTitle">¡Akuma Purificado!</h3>
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px;" id="resultDesc">
+        “¡Adiós, mariposita!” Has ganado +150 Puntos de Héroe.
+      </p>
+      <button class="choose-cta" onclick="closeGameModal()" data-i18n="continueBtn">Continuar</button>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     MODAL 3: INVITE A FRIEND
+========================================================= -->
+<div class="modal-backdrop" id="inviteModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div class="modal-title" data-i18n="inviteTitle">Invitar a un amigo</div>
+      <button class="close-btn" onclick="closeModal('inviteModal')">✕</button>
+    </div>
+    <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;" data-i18n="inviteDesc">
+      Comparte este enlace para que tus amigos abran la Caja de Marinette, elijan su Kwami y purifiquen akumas contigo.
+    </p>
+
+    <div style="display:flex;flex-direction:column;gap:9px;">
+      <button class="choose-cta" style="background:linear-gradient(135deg,#16a34a,#15803d);box-shadow:0 6px 18px rgba(22,163,74,0.35);" onclick="shareWhatsApp()">
+        <span>💬</span> <span>WhatsApp</span>
+      </button>
+      <button class="pill-btn" style="height:42px;width:100%;" onclick="copyShareLink()">
+        <span>🔗</span> <span data-i18n="copyLink">Copiar enlace (con estado de la sala)</span>
+      </button>
+      <button class="pill-btn" style="height:38px;width:100%;color:var(--text-muted);" onclick="closeModal('inviteModal')" data-i18n="notNow">
+        Ahora no
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     MODAL 4: FIREBASE REAL-TIME MULTIPLAYER SETUP
+========================================================= -->
+<div class="modal-backdrop" id="firebaseModal">
+  <div class="modal-card wide">
+    <div class="modal-header">
+      <div class="modal-title">☁️ Multijugador en Tiempo Real (Firebase)</div>
+      <button class="close-btn" onclick="closeModal('firebaseModal')">✕</button>
+    </div>
+    <p style="font-size:12px;color:var(--text-muted);line-height:1.5;margin-bottom:10px;">
+      Sin configuración, la app funciona en modo <strong>Local + Enlace Compartido</strong>. Si deseas sincronización <strong>en vivo</strong> entre todos los teléfonos al mismo segundo, pega aquí tu configuración gratuita de <strong>Firebase Firestore</strong> (o edita <code>DEFAULT_FIREBASE_CONFIG</code> en este archivo HTML).
+    </p>
+    <div class="form-group">
+      <label class="form-label">Código de Sala (Room ID)</label>
+      <input type="text" class="input-field" style="width:100%;" id="roomIdInput" value="miraculers-paris-01"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">JSON de Firebase Config (apiKey, authDomain, projectId, appId)</label>
+      <textarea class="code-textarea" id="firebaseConfigInput" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="choose-cta" style="flex:1;" onclick="saveFirebaseConfig()">Conectar en vivo</button>
+      <button class="pill-btn" style="height:44px;" onclick="clearFirebaseConfig()">Usar modo local</button>
+    </div>
+  </div>
+</div>
+
+<!-- TRANSFORMATION FLASH OVERLAY -->
+<div class="transform-overlay" id="transformOverlay" onclick="this.classList.remove('show')">
+  <div id="transformOverlayIcon" style="width:88px;height:88px;"></div>
+  <div class="transform-phrase" id="transformOverlayPhrase">¡Tikki, puntos fuera!</div>
+  <div style="font-size:14px;color:#fde68a;font-weight:600;" id="transformOverlaySub">Portador confirmado</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+  import { initializeApp, deleteApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+  import { getFirestore, doc, setDoc, onSnapshot, getDoc } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+  /* =========================================================
+     OPCIONAL: PEGA AQUÍ TU CONFIG DE FIREBASE PARA TIEMPO REAL
+     AUTOMÁTICO AL SUBIR ESTE ARCHIVO A INTERNET
+  ========================================================= */
+  const DEFAULT_FIREBASE_CONFIG = {
+    apiKey: "",
+    authDomain: "",
+    projectId: "",
+    storageBucket: "",
+    messagingSenderId: "",
+    appId: ""
+  };
+
+  /* =========================================================
+     DATA: 19 KWAMIS (MARINETTE'S MIRACLE BOX)
+  ========================================================= */
+  const KWAMIS = [
+    { id:"tikki", name:"Tikki", animal_es:"Mariquita", animal_en:"Ladybug", jewel_es:"Aretes", jewel_en:"Earrings", concept_es:"Creación", concept_en:"Creation", food_es:"Galletas", food_en:"Cookies", ability_es:"Amuleto Encantado (Lucky Charm)", ability_en:"Lucky Charm", phrase_es:"¡Tikki, puntos fuera!", phrase_en:"Tikki, spots on!", color:"#e11d48", stats:{p:95,a:92,s:98}, svg:`<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="13" fill="#e11d48" stroke="#fff" stroke-width="1.5"/><circle cx="18" cy="11" r="2.2" fill="#09090d"/><circle cx="12" cy="17" r="2.1" fill="#09090d"/><circle cx="24" cy="17" r="2.1" fill="#09090d"/><circle cx="14" cy="24" r="2.1" fill="#09090d"/><circle cx="22" cy="24" r="2.1" fill="#09090d"/></svg>` },
+    { id:"plagg", name:"Plagg", animal_es:"Gato Negro", animal_en:"Black Cat", jewel_es:"Anillo", jewel_en:"Ring", concept_es:"Destrucción", concept_en:"Destruction", food_es:"Queso Camembert", food_en:"Camembert Cheese", ability_es:"Cataclismo", ability_en:"Cataclysm", phrase_es:"¡Plagg, las garras!", phrase_en:"Plagg, claws out!", color:"#22c55e", stats:{p:99,a:94,s:80}, svg:`<svg viewBox="0 0 36 36"><circle cx="18" cy="20" r="9" fill="#22c55e"/><circle cx="10" cy="12" r="3.2" fill="#22c55e"/><circle cx="15.5" cy="9" r="3.2" fill="#22c55e"/><circle cx="20.5" cy="9" r="3.2" fill="#22c55e"/><circle cx="26" cy="12" r="3.2" fill="#22c55e"/></svg>` },
+    { id:"trixx", name:"Trixx", animal_es:"Zorro", animal_en:"Fox", jewel_es:"Collar", jewel_en:"Necklace", concept_es:"Ilusión", concept_en:"Illusion", food_es:"Uvas y frutas", food_en:"Grapes & fruits", ability_es:"Espejismo (Mirage)", ability_en:"Mirage", phrase_es:"¡Trixx, transfórmame!", phrase_en:"Trixx, let's pounce!", color:"#f97316", stats:{p:80,a:91,s:96}, svg:`<svg viewBox="0 0 36 36"><path d="M8 9 L15 15 L21 15 L28 9 L26 23 L18 29 L10 23 Z" fill="#f97316" stroke="#fff" stroke-width="1.3"/><path d="M14 23 L18 28 L22 23 Z" fill="#fff"/></svg>` },
+    { id:"wayzz", name:"Wayzz", animal_es:"Tortuga", animal_en:"Turtle", jewel_es:"Brazalete", jewel_en:"Bracelet", concept_es:"Protección", concept_en:"Protection", food_es:"Lechuga y brotes", food_en:"Greens & sprouts", ability_es:"Caparazón (Shell-ter)", ability_en:"Shell-ter", phrase_es:"¡Wayzz, caparazón!", phrase_en:"Wayzz, shell on!", color:"#10b981", stats:{p:86,a:72,s:94}, svg:`<svg viewBox="0 0 36 36"><polygon points="18,6 28,12 28,24 18,30 8,24 8,12" fill="#10b981" stroke="#fff" stroke-width="1.5"/><polygon points="18,11 23,14 23,22 18,25 13,22 13,14" fill="none" stroke="#064e3b" stroke-width="2"/></svg>` },
+    { id:"pollen", name:"Pollen", animal_es:"Abeja", animal_en:"Bee", jewel_es:"Peineta", jewel_en:"Hair Comb", concept_es:"Acción / Sujeción", concept_en:"Action / Subjection", food_es:"Miel y néctar", food_en:"Honey & nectar", ability_es:"Veneno (Venom)", ability_en:"Venom", phrase_es:"¡Pollen, a zumbar!", phrase_en:"Pollen, buzz on!", color:"#eab308", stats:{p:88,a:90,s:87}, svg:`<svg viewBox="0 0 36 36"><ellipse cx="18" cy="18" rx="11" ry="8" fill="#eab308" stroke="#fff" stroke-width="1.4"/><line x1="14" y1="10.5" x2="14" y2="25.5" stroke="#09090d" stroke-width="2.5"/><line x1="21" y1="10.5" x2="21" y2="25.5" stroke="#09090d" stroke-width="2.5"/></svg>` },
+    { id:"nooroo", name:"Nooroo", animal_es:"Mariposa", animal_en:"Butterfly", jewel_es:"Broche", jewel_en:"Brooch", concept_es:"Transmisión", concept_en:"Transmission", food_es:"Bayas dulces", food_en:"Sweet berries", ability_es:"Kamikotización", ability_en:"Kamikotization", phrase_es:"¡Nooroo, alas oscuras!", phrase_en:"Nooroo, dark wings rise!", color:"#a855f7", stats:{p:93,a:78,s:95}, svg:`<svg viewBox="0 0 36 36"><path d="M18 18 C11 8 5 11 7 18 C5 24 12 27 18 20 C24 27 31 24 29 18 C31 11 25 8 18 18 Z" fill="#a855f7" stroke="#fff" stroke-width="1.3"/></svg>` },
+    { id:"duusu", name:"Duusu", animal_es:"Pavo Real", animal_en:"Peacock", jewel_es:"Broche", jewel_en:"Brooch", concept_es:"Emoción", concept_en:"Emotion", food_es:"Semillas y bayas", food_en:"Seeds & berries", ability_es:"Amokización", ability_en:"Amokization", phrase_es:"¡Duusu, despliega mis plumas!", phrase_en:"Duusu, spread my feathers!", color:"#2563eb", stats:{p:94,a:76,s:91}, svg:`<svg viewBox="0 0 36 36"><path d="M18 28 L8 13 Q18 5 28 13 Z" fill="#2563eb" stroke="#fff" stroke-width="1.3"/><circle cx="18" cy="15" r="4" fill="#38bdf8"/><circle cx="18" cy="15" r="1.8" fill="#0f172a"/></svg>` },
+    { id:"sass", name:"Sass", animal_es:"Serpiente", animal_en:"Snake", jewel_es:"Ouroboros", jewel_en:"Ouroboros Bracelet", concept_es:"Intuición", concept_en:"Intuition", food_es:"Huevos y frutas", food_en:"Eggs & fruits", ability_es:"Segunda Oportunidad", ability_en:"Second Chance", phrase_es:"¡Sass, escamas fuera!", phrase_en:"Sass, scales slither!", color:"#14b8a6", stats:{p:85,a:89,s:99}, svg:`<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="11" fill="none" stroke="#14b8a6" stroke-width="4"/><polygon points="27,13 31,18 25,20" fill="#99f6e4"/></svg>` },
+    { id:"kaalki", name:"Kaalki", animal_es:"Caballo", animal_en:"Horse", jewel_es:"Gafas", jewel_en:"Glasses", concept_es:"Migración", concept_en:"Migration", food_es:"Manzanas", food_en:"Apples", ability_es:"Viaje (Voyage)", ability_en:"Voyage", phrase_es:"¡Kaalki, a galopar!", phrase_en:"Kaalki, full gallop!", color:"#92400e", stats:{p:84,a:96,s:90}, svg:`<svg viewBox="0 0 36 36"><path d="M11 26 C11 10 25 10 25 26" fill="none" stroke="#d97706" stroke-width="4.5" stroke-linecap="round"/><circle cx="11" cy="26" r="2.2" fill="#fff"/><circle cx="25" cy="26" r="2.2" fill="#fff"/></svg>` },
+    { id:"longg", name:"Longg", animal_es:"Dragón", animal_en:"Dragon", jewel_es:"Gargantilla", jewel_en:"Choker", concept_es:"Perfección", concept_en:"Perfection", food_es:"Sandía", food_en:"Watermelon", ability_es:"Dragón de Agua, Viento y Rayo", ability_en:"Water, Wind & Lightning Dragon", phrase_es:"¡Longg, trae la tormenta!", phrase_en:"Longg, bring the storm!", color:"#dc2626", stats:{p:96,a:93,s:88}, svg:`<svg viewBox="0 0 36 36"><path d="M9 24 Q14 8 27 12 Q21 20 26 26 Q18 22 9 24 Z" fill="#dc2626" stroke="#fde047" stroke-width="1.5"/></svg>` },
+    { id:"fluff", name:"Fluff", animal_es:"Conejo", animal_en:"Rabbit", jewel_es:"Reloj de bolsillo", jewel_en:"Pocket Watch", concept_es:"Evolución", concept_en:"Evolution", food_es:"Zanahorias", food_en:"Carrots", ability_es:"Madriguera (Burrow)", ability_en:"Burrow", phrase_es:"¡Fluff, en sentido horario!", phrase_en:"Fluff, clockwise!", color:"#38bdf8", stats:{p:97,a:91,s:97}, svg:`<svg viewBox="0 0 36 36"><circle cx="18" cy="21" r="9" fill="#38bdf8" stroke="#fff" stroke-width="1.4"/><line x1="18" y1="21" x2="18" y2="15" stroke="#082f49" stroke-width="2"/><line x1="18" y1="21" x2="22" y2="21" stroke="#082f49" stroke-width="2"/><ellipse cx="14" cy="9" rx="2.3" ry="5" fill="#e0f2fe"/><ellipse cx="22" cy="9" rx="2.3" ry="5" fill="#e0f2fe"/></svg>` },
+    { id:"mullo", name:"Mullo", animal_es:"Ratón", animal_en:"Mouse", jewel_es:"Colgante", jewel_en:"Pendant", concept_es:"Multiplicación", concept_en:"Multiplication", food_es:"Queso suave", food_en:"Mild cheese", ability_es:"Multitud (Multitude)", ability_en:"Multitude", phrase_es:"¡Mullo, a chillar!", phrase_en:"Mullo, get squeaky!", color:"#f472b6", stats:{p:76,a:95,s:92}, svg:`<svg viewBox="0 0 36 36"><circle cx="11" cy="12" r="5" fill="#f472b6"/><circle cx="25" cy="12" r="5" fill="#f472b6"/><circle cx="18" cy="21" r="8" fill="#fbcfe8" stroke="#f472b6" stroke-width="1.5"/></svg>` },
+    { id:"daizzi", name:"Daizzi", animal_es:"Cerdo", animal_en:"Pig", jewel_es:"Tobillera", jewel_en:"Anklet", concept_es:"Júbilo", concept_en:"Jubilation", food_es:"Macarons", food_en:"Macarons", ability_es:"Regalo (Gift)", ability_en:"Gift", phrase_es:"¡Daizzi, regocíjate!", phrase_en:"Daizzi, rejoice!", color:"#ec4899", stats:{p:74,a:80,s:89}, svg:`<svg viewBox="0 0 36 36"><ellipse cx="18" cy="19" rx="11" ry="8.5" fill="#ec4899" stroke="#fff" stroke-width="1.4"/><circle cx="14.5" cy="19" r="2" fill="#831843"/><circle cx="21.5" cy="19" r="2" fill="#831843"/></svg>` },
+    { id:"xuppu", name:"Xuppu", animal_es:"Mono", animal_en:"Monkey", jewel_es:"Diadema", jewel_en:"Circlet", concept_es:"Burla", concept_en:"Derision", food_es:"Plátanos", food_en:"Bananas", ability_es:"Alboroto (Uproar)", ability_en:"Uproar", phrase_es:"¡Xuppu, hora del show!", phrase_en:"Xuppu, showtime!", color:"#b45309", stats:{p:85,a:94,s:84}, svg:`<svg viewBox="0 0 36 36"><path d="M8 22 C8 12 28 12 28 22" fill="none" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/><circle cx="18" cy="15" r="4" fill="#b45309" stroke="#fde68a" stroke-width="1.5"/></svg>` },
+    { id:"ziggy", name:"Ziggy", animal_es:"Cabra", animal_en:"Goat", jewel_es:"Pinzas", jewel_en:"Hair Clips", concept_es:"Pasión", concept_en:"Passion", food_es:"Frutas frescas", food_en:"Fresh fruits", ability_es:"Génesis", ability_en:"Genesis", phrase_es:"¡Ziggy, cuernos fuera!", phrase_en:"Ziggy, horns on!", color:"#94a3b8", stats:{p:82,a:84,s:91}, svg:`<svg viewBox="0 0 36 36"><path d="M13 24 C8 18 8 10 15 9 M23 24 C28 18 28 10 21 9" fill="none" stroke="#e2e8f0" stroke-width="3.5" stroke-linecap="round"/><polygon points="18,16 23,26 13,26" fill="#64748b"/></svg>` },
+    { id:"orikko", name:"Orikko", animal_es:"Gallo", animal_en:"Rooster", jewel_es:"Anillo de pulgar", jewel_en:"Thumb Ring", concept_es:"Pretensión", concept_en:"Pretension", food_es:"Semillas", food_en:"Seeds", ability_es:"Sublimación", ability_en:"Sublimation", phrase_es:"¡Orikko, al amanecer!", phrase_en:"Orikko, sunrise!", color:"#fb923c", stats:{p:93,a:88,s:92}, svg:`<svg viewBox="0 0 36 36"><path d="M11 26 L18 8 L25 26 L18 21 Z" fill="#fb923c" stroke="#fef08a" stroke-width="1.4"/></svg>` },
+    { id:"barkk", name:"Barkk", animal_es:"Perro", animal_en:"Dog", jewel_es:"Collar", jewel_en:"Collar", concept_es:"Adoración", concept_en:"Adoration", food_es:"Galletas", food_en:"Biscuits", ability_es:"Traer (Fetch)", ability_en:"Fetch", phrase_es:"¡Barkk, a la caza!", phrase_en:"Barkk, on the hunt!", color:"#d97706", stats:{p:79,a:92,s:90}, svg:`<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="10" fill="#d97706" stroke="#fff" stroke-width="1.4"/><polygon points="18,13 22,19 18,24 14,19" fill="#fef3c7"/></svg>` },
+    { id:"stompp", name:"Stompp", animal_es:"Buey", animal_en:"Ox", jewel_es:"Aro nasal", jewel_en:"Nose Ring", concept_es:"Determinación", concept_en:"Determination", food_es:"Frutas y cereales", food_en:"Fruits & grains", ability_es:"Resistencia", ability_en:"Resistance", phrase_es:"¡Stompp, abre paso!", phrase_en:"Stompp, make way!", color:"#3b82f6", stats:{p:96,a:74,s:82}, svg:`<svg viewBox="0 0 36 36"><path d="M9 11 C9 22 27 22 27 11" fill="none" stroke="#60a5fa" stroke-width="4" stroke-linecap="round"/><circle cx="18" cy="23" r="5" fill="none" stroke="#fff" stroke-width="2.2"/></svg>` },
+    { id:"roaar", name:"Roaar", animal_es:"Tigre", animal_en:"Tiger", jewel_es:"Panja", jewel_en:"Panja Bracelet", concept_es:"Exaltación", concept_en:"Elation", food_es:"Frutas dulces", food_en:"Sweet fruits", ability_es:"Colisión (Clout)", ability_en:"Clout", phrase_es:"¡Roaar, pinta mis rayas!", phrase_en:"Roaar, stripes on!", color:"#be185d", stats:{p:97,a:91,s:81}, svg:`<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="11" fill="#be185d" stroke="#fbcfe8" stroke-width="1.5"/><path d="M12 13 L16 17 L12 22 M24 13 L20 17 L24 22" fill="none" stroke="#09090d" stroke-width="2.4"/></svg>` }
+  ];
+
+  const VILLAINS = [
+    { id:"volpina", name:"Volpina", civil:"Lila Rossi", obj_es:"Collar de zorro", obj_en:"Fox Necklace", emoji:"🦊", threat_es:"Alta", threat_en:"High", hp:100 },
+    { id:"stormy", name:"Clima Tempestuoso", civil:"Aurore Beauréal", obj_es:"Sombrilla", obj_en:"Parasol", emoji:"⛈️", threat_es:"Extrema", threat_en:"Extreme", hp:120 },
+    { id:"ladywifi", name:"Lady Wifi", civil:"Alya Césaire", obj_es:"Teléfono móvil", obj_en:"Smartphone", emoji:"📱", threat_es:"Alta", threat_en:"High", hp:105 },
+    { id:"timebreaker", name:"Quiebratiempo", civil:"Alix Kubdel", obj_es:"Reloj de bolsillo", obj_en:"Pocket Watch", emoji:"⏱️", threat_es:"Extrema", threat_en:"Extreme", hp:125 },
+    { id:"reflekta", name:"Reflekta", civil:"Juleka Couffaine", obj_es:"Brazalete", obj_en:"Bracelet", emoji:"🪞", threat_es:"Media", threat_en:"Medium", hp:90 },
+    { id:"bubbler", name:"Burbujeo", civil:"Nino Lahiffe", obj_es:"Espada de burbujas", obj_en:"Bubble Wand", emoji:"🫧", threat_es:"Media", threat_en:"Medium", hp:95 },
+    { id:"antibug", name:"Antibug", civil:"Chloé Bourgeois", obj_es:"Aretes", obj_en:"Earrings", emoji:"🐞", threat_es:"Alta", threat_en:"High", hp:115 },
+    { id:"evillustrator", name:"Demoilustrador", civil:"Nathaniel Kurtzberg", obj_es:"Lápiz óptico", obj_en:"Stylus Pen", emoji:"✏️", threat_es:"Alta", threat_en:"High", hp:100 }
+  ];
+
+  const EMOJI_AVATARS = ["🐞","🐾","🦊","🐢","🐝","🦋","🦚","🐍","🐎","🐉","🐰","🐭","⚡","🌟"];
+
+  /* =========================================================
+     TRANSLATIONS (ES / EN)
+  ========================================================= */
+  const I18N = {
+    es: {
+      invite: "Invitar",
+      tabBox: "Caja & Kwamis",
+      tabAkuma: "Akumatizados",
+      tabRegistry: "Registro",
+      boxEyebrow: "Caja de los Prodigios · Guardiana",
+      identityTitle: "Verificación de identidad",
+      identityDesc: "Coloca tu dedo sobre el sello de la Caja de Marinette y mantén presionado hasta completar el escaneo para abrir la caja.",
+      placeFinger: "Coloca tu dedo en el sensor",
+      holdUntil: "Mantén presionado hasta completar el escaneo",
+      scanning: "Escaneando huella biométrica...",
+      unlocked: "¡Identidad verificada! Abriendo la Caja de Marinette...",
+      chooseMiraculer: "Elige un Miraculer",
+      dragToSpin: "Arrastra para girar · Toca el ícono resaltado para elegir",
+      random: "Aleatorio",
+      lblConcept: "Concepto",
+      lblFood: "Alimento Favorito",
+      lblAbility: "Habilidad Especial",
+      lblPhrase: "Frase de Invocación",
+      lblStrengths: "Fortalezas del Kwami",
+      statPower: "Poder",
+      statAgility: "Agilidad",
+      statStrategy: "Estrategia",
+      available: "DISPONIBLE",
+      occupied: "OCUPADO",
+      chooseThis: "Elegir este Kwami",
+      alreadyTaken: "Kwami ocupado",
+      yourProfile: "Tu perfil",
+      lblName: "Nombre",
+      lblProfileIcon: "Ícono de perfil",
+      chooseImage: "Elegir imagen",
+      removeImage: "Quitar imagen",
+      doneConfirm: "Confirmar y abrir misiones",
+      akumaTitle: "Personajes Akumatizados",
+      akumaSub: "Rompe el objeto corrupto y atrapa la mariposa oscura para desakumatizar a París (+150 pts).",
+      respawnAkumas: "↺ Reactivar Akumas",
+      transformBtn: "⚡ Transformarse",
+      registryTitle: "Registro de Portadores",
+      registrySub: "Personas que han reclamado un Kwami y su puntaje de purificación.",
+      shareRoom: "Compartir",
+      phase1Tag: "FASE 1 · ROMPE EL OBJETO AKUMATIZADO",
+      phase1Instr: "¡Toca rápidamente el objeto corrupto para quebrarlo antes de que se acabe el tiempo!",
+      objDurability: "Resistencia del objeto",
+      timeRemaining: "Tiempo restante",
+      phase2Tag: "FASE 2 · ATRAPA Y PURIFICA EL AKUMA",
+      phase2Instr: "¡Toca la mariposa oscura 3 veces para encerrarla con tu energía purificadora!",
+      continueBtn: "Continuar",
+      inviteTitle: "Invitar a un amigo",
+      inviteDesc: "Comparte este enlace para que tus amigos abran la Caja de Marinette, elijan su Kwami y purifiquen akumas contigo.",
+      copyLink: "Copiar enlace (con estado de la sala)",
+      notNow: "Ahora no",
+      confirmedOf: (n) => `Confirmados ${n} de ${KWAMIS.length}`
+    },
+    en: {
+      invite: "Invite",
+      tabBox: "Box & Kwamis",
+      tabAkuma: "Akumatized",
+      tabRegistry: "Registry",
+      boxEyebrow: "Miracle Box · Guardian",
+      identityTitle: "Identity check",
+      identityDesc: "Place your finger on Marinette's Miracle Box seal and press and hold until the scan completes to unlock the box.",
+      placeFinger: "Place your finger on the sensor",
+      holdUntil: "Press and hold until the scan completes",
+      scanning: "Scanning biometric print...",
+      unlocked: "Identity verified! Opening Marinette's Box...",
+      chooseMiraculer: "Choose a Miraculer",
+      dragToSpin: "Drag to spin · Tap the highlighted icon to choose",
+      random: "Random",
+      lblConcept: "Concept",
+      lblFood: "Favorite Food",
+      lblAbility: "Special Ability",
+      lblPhrase: "Transformation Phrase",
+      lblStrengths: "Kwami Strengths",
+      statPower: "Power",
+      statAgility: "Agility",
+      statStrategy: "Strategy",
+      available: "AVAILABLE",
+      occupied: "TAKEN",
+      chooseThis: "Choose this Kwami",
+      alreadyTaken: "Kwami taken",
+      yourProfile: "Your profile",
+      lblName: "Name",
+      lblProfileIcon: "Profile icon",
+      chooseImage: "Choose image",
+      removeImage: "Remove image",
+      doneConfirm: "Confirm & start missions",
+      akumaTitle: "Akumatized Villains",
+      akumaSub: "Break the akumatized object and catch the dark butterfly to purify Paris (+150 pts).",
+      respawnAkumas: "↺ Reset Akumas",
+      transformBtn: "⚡ Transform",
+      registryTitle: "Holders Registry",
+      registrySub: "People who have claimed a Kwami and their purification hero score.",
+      shareRoom: "Share",
+      phase1Tag: "PHASE 1 · DESTROY THE AKUMATIZED OBJECT",
+      phase1Instr: "Tap rapidly on the cursed object to shatter it before time runs out!",
+      objDurability: "Object durability",
+      timeRemaining: "Time left",
+      phase2Tag: "PHASE 2 · CATCH & PURIFY THE AKUMA",
+      phase2Instr: "Tap the dark butterfly 3 times to trap and purify it!",
+      continueBtn: "Continue",
+      inviteTitle: "Invite a friend",
+      inviteDesc: "Share this link so friends can unlock Marinette's Box, choose their Kwami and purify villains together.",
+      copyLink: "Copy link (with room state)",
+      notNow: "Not now",
+      confirmedOf: (n) => `Confirmed ${n} of ${KWAMIS.length}`
+    }
+  };
+
+  /* =========================================================
+     APP STATE & PERSISTENCE (LOCAL + BROADCAST + FIREBASE)
+  ========================================================= */
+  const STORAGE_KEY = "miraculer_holder_system_state_v3";
+  const FB_CFG_KEY = "miraculer_firebase_cfg_v3";
+  const MY_HOLDER_KEY = "miraculer_my_holder_id_v3";
+
+  let lang = "es";
+  let boxUnlocked = false;
+  let selectedIndex = 0;
+  let currentAngle = 0; // degrees of rotor
+  let selectedProfileEmoji = "🐞";
+  let uploadedImageData = null;
+
+  let roomState = {
+    holders: {},      // { [kwamiId]: { id, name, kwamiId, emoji, avatar, points, purifiedCount, ts } }
+    purified: {}      // { [villainId]: { byName, kwamiId, ts } }
+  };
+
+  let myHolderKwamiId = localStorage.getItem(MY_HOLDER_KEY) || null;
+  let fbDb = null;
+  let fbUnsub = null;
+  let currentRoomId = "miraculers-paris-01";
+  const bc = ("BroadcastChannel" in window) ? new BroadcastChannel("miraculer_sync_v3") : null;
+
+  /* =========================================================
+     AUDIO SYNTH (SUBTLE SCI-FI / MAGICAL CHIMES)
+  ========================================================= */
+  let audioCtx = null;
+  function playTone(freq, duration = 0.12, type = "sine", vol = 0.08) {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    } catch (_) {}
+  }
+
+  function playUnlockFanfare() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => playTone(f, 0.25, "triangle", 0.09), i * 85));
+  }
+
+  /* =========================================================
+     INIT & SYNC ENGINE
+  ========================================================= */
+  function loadLocalState() {
+    // 1. Check URL hash shared state if present
+    try {
+      const hash = window.location.hash;
+      if (hash && hash.includes("state=")) {
+        const b64 = decodeURIComponent(hash.split("state=")[1].split("&")[0]);
+        const decoded = JSON.parse(decodeURIComponent(escape(atob(b64))));
+        if (decoded && typeof decoded === "object") {
+          roomState.holders = { ...(decoded.holders || {}) };
+          roomState.purified = { ...(decoded.purified || {}) };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(roomState));
+          showToast(lang === "es" ? "Estado de la sala cargado desde el enlace" : "Room state loaded from link");
+          return;
+        }
+      }
+    } catch (_) {}
+
+    // 2. Fallback to localStorage
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (saved) {
+        roomState.holders = saved.holders || {};
+        roomState.purified = saved.purified || {};
+      }
+    } catch (_) {}
+  }
+
+  async function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(roomState));
+    if (bc) bc.postMessage({ type: "STATE_UPDATE", state: roomState });
+    if (fbDb) {
+      try {
+        await setDoc(doc(fbDb, "miraculer_rooms", currentRoomId), roomState, { merge: true });
+      } catch (e) {
+        console.warn("Firebase save error:", e);
+      }
+    }
+    refreshAllUI();
+  }
+
+  if (bc) {
+    bc.onmessage = (ev) => {
+      if (ev.data && ev.data.type === "STATE_UPDATE") {
+        roomState = ev.data.state;
+        refreshAllUI();
+      }
+    };
+  }
+
+  async function initFirebaseIfConfigured() {
+    let cfg = DEFAULT_FIREBASE_CONFIG;
+    try {
+      const stored = JSON.parse(localStorage.getItem(FB_CFG_KEY) || "null");
+      if (stored && stored.config && stored.config.apiKey) {
+        cfg = stored.config;
+        currentRoomId = stored.roomId || currentRoomId;
+      }
+    } catch (_) {}
+
+    const badge = document.getElementById("syncBadge");
+    const badgeText = document.getElementById("syncBadgeText");
+    document.getElementById("roomIdInput").value = currentRoomId;
+
+    if (!cfg || !cfg.apiKey || !cfg.projectId) {
+      fbDb = null;
+      badge.className = "live-pill local";
+      badgeText.textContent = "LOCAL";
+      return;
+    }
+
+    try {
+      if (fbUnsub) { fbUnsub(); fbUnsub = null; }
+      for (const app of getApps()) await deleteApp(app);
+      const app = initializeApp(cfg);
+      fbDb = getFirestore(app);
+      const roomRef = doc(fbDb, "miraculer_rooms", currentRoomId);
+
+      // Merge local if room doesn't exist yet
+      const snap = await getDoc(roomRef);
+      if (!snap.exists() && (Object.keys(roomState.holders).length > 0 || Object.keys(roomState.purified).length > 0)) {
+        await setDoc(roomRef, roomState);
+      }
+
+      fbUnsub = onSnapshot(roomRef, (docSnap) => {
+        if (docSnap.exists()) {
+          const data = docSnap.data();
+          roomState.holders = data.holders || {};
+          roomState.purified = data.purified || {};
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(roomState));
+          refreshAllUI();
+        }
+      });
+
+      badge.className = "live-pill";
+      badgeText.textContent = "EN VIVO";
+      document.getElementById("firebaseConfigInput").value = JSON.stringify(cfg, null, 2);
+      showToast("Conectado a Firebase en tiempo real");
+    } catch (err) {
+      console.error(err);
+      fbDb = null;
+      badge.className = "live-pill local";
+      badgeText.textContent = "LOCAL";
+      showToast("Error al conectar Firebase. Revisa el JSON.");
+    }
+  }
+
+  /* =========================================================
+     STEP 1: BIOMETRIC FINGERPRINT SCANNER ON MARINETTE'S BOX
+  ========================================================= */
+  const sensorEl = document.getElementById("fingerprintSensor");
+  const progressBar = document.getElementById("sensorProgressBar");
+  const scanStatusEl = document.getElementById("scanStatusText");
+  const scanPercentEl = document.getElementById("scanPercent");
+  const boxWrapper = document.getElementById("miracleBoxWrapper");
+
+  let scanInterval = null;
+  let scanProgress = 0;
+  let isScanning = false;
+
+  function startScan(e) {
+    if (e) e.preventDefault();
+    if (boxUnlocked || isScanning) return;
+    isScanning = true;
+    sensorEl.classList.add("scanning");
+    scanStatusEl.textContent = I18N[lang].scanning;
+    playTone(320, 0.08, "sine", 0.05);
+
+    const startTime = performance.now() - (scanProgress / 100) * 1850;
+    clearInterval(scanInterval);
+    scanInterval = setInterval(() => {
+      const elapsed = performance.now() - startTime;
+      scanProgress = Math.min(100, (elapsed / 1850) * 100);
+      const offset = 365 - (365 * scanProgress) / 100;
+      progressBar.style.strokeDashoffset = offset;
+      scanPercentEl.textContent = `${Math.floor(scanProgress)}%`;
+
+      if (Math.floor(scanProgress) % 25 === 0 && scanProgress > 5 && scanProgress < 98) {
+        playTone(400 + scanProgress * 3.5, 0.05, "sine", 0.03);
+      }
+
+      if (scanProgress >= 100) {
+        clearInterval(scanInterval);
+        completeUnlock();
+      }
+    }, 30);
+  }
+
+  function stopScan() {
+    if (!isScanning || scanProgress >= 100) return;
+    isScanning = false;
+    sensorEl.classList.remove("scanning");
+    clearInterval(scanInterval);
+    scanInterval = setInterval(() => {
+      scanProgress = Math.max(0, scanProgress - 6);
+      progressBar.style.strokeDashoffset = 365 - (365 * scanProgress) / 100;
+      scanPercentEl.textContent = scanProgress > 0 ? `${Math.floor(scanProgress)}%` : "";
+      if (scanProgress <= 0) {
+        clearInterval(scanInterval);
+        scanStatusEl.textContent = I18N[lang].placeFinger;
+      }
+    }, 25);
+  }
+
+  function completeUnlock() {
+    isScanning = false;
+    boxUnlocked = true;
+    scanStatusEl.textContent = I18N[lang].unlocked;
+    scanPercentEl.textContent = "100% · OK";
+    playUnlockFanfare();
+    boxWrapper.classList.add("opening");
+
+    setTimeout(() => {
+      document.getElementById("screenLock").classList.remove("active");
+      document.getElementById("mainTabs").classList.add("visible");
+      switchTab("roulette");
+      boxWrapper.classList.remove("opening");
+    }, 760);
+  }
+
+  sensorEl.addEventListener("pointerdown", startScan);
+  window.addEventListener("pointerup", stopScan);
+  window.addEventListener("pointercancel", stopScan);
+
+  window.returnToLock = () => {
+    boxUnlocked = false;
+    scanProgress = 0;
+    progressBar.style.strokeDashoffset = 365;
+    scanPercentEl.textContent = "";
+    scanStatusEl.textContent = I18N[lang].placeFinger;
+    sensorEl.classList.remove("scanning");
+    document.getElementById("mainTabs").classList.remove("visible");
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById("screenLock").classList.add("active");
+  };
+
+  /* =========================================================
+     STEP 2: INTERACTIVE KWAMI ROULETTE (19 KWAMIS)
+  ========================================================= */
+  const dialStage = document.getElementById("dialStage");
+  const dialRotor = document.getElementById("dialRotor");
+  const STEP_DEG = 360 / KWAMIS.length;
+
+  function buildDialNodes() {
+    dialRotor.innerHTML = "";
+    const stageSize = dialStage.clientWidth || 320;
+    const center = stageSize / 2;
+    const radius = stageSize * 0.405;
+
+    KWAMIS.forEach((k, idx) => {
+      const angleRad = ((idx * STEP_DEG) - 90) * (Math.PI / 180);
+      const x = center + radius * Math.cos(angleRad);
+      const y = center + radius * Math.sin(angleRad);
+
+      const node = document.createElement("div");
+      node.className = "kwami-node";
+      node.dataset.index = idx;
+      node.style.left = `${x}px`;
+      node.style.top = `${y}px`;
+      node.style.setProperty("--node-color", k.color);
+      node.innerHTML = `${k.svg}<span class="kwami-node-check">✓</span>`;
+      node.title = k.name;
+
+      node.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        if (wasDragged) return;
+        selectKwamiByIndex(idx, true);
+      });
+
+      dialRotor.appendChild(node);
+    });
+    updateDialVisuals();
+  }
+
+  function updateDialVisuals() {
+    dialRotor.style.transform = `rotate(${currentAngle}deg)`;
+    const nodes = dialRotor.querySelectorAll(".kwami-node");
+    nodes.forEach((node, idx) => {
+      const k = KWAMIS[idx];
+      const isClaimed = Boolean(roomState.holders[k.id]);
+      const isSelected = idx === selectedIndex;
+      node.classList.toggle("claimed", isClaimed);
+      node.classList.toggle("selected", isSelected);
+      // Keep icons upright while spinning
+      node.style.transform = `rotate(${-currentAngle}deg) scale(${isSelected ? 1.18 : 1})`;
+    });
+    renderSelectedKwamiDetails();
+  }
+
+  function normalizeIndex(angle) {
+    // Top pointer is at 0deg; node i sits at i * STEP_DEG.
+    // After rotating rotor by `angle`, node i is at (i * STEP_DEG + angle) mod 360.
+    // Closest to 0 => i * STEP_DEG ≈ -angle
+    let idx = Math.round((-angle) / STEP_DEG) % KWAMIS.length;
+    if (idx < 0) idx += KWAMIS.length;
+    return idx;
+  }
+
+  function selectKwamiByIndex(idx, animate = true) {
+    selectedIndex = ((idx % KWAMIS.length) + KWAMIS.length) % KWAMIS.length;
+    const targetMod = -(selectedIndex * STEP_DEG);
+    // Shortest rotational path
+    let diff = ((targetMod - currentAngle + 540) % 360) - 180;
+    currentAngle += diff;
+    dialRotor.style.transition = animate ? "transform 0.42s cubic-bezier(0.22, 1, 0.36, 1)" : "none";
+    playTone(540 + selectedIndex * 18, 0.06, "sine", 0.04);
+    updateDialVisuals();
+  }
+
+  // Drag-to-spin interaction
+  let isDragging = false;
+  let wasDragged = false;
+  let dragStartPointerAngle = 0;
+  let dragStartRotorAngle = 0;
+
+  function getPointerAngle(e) {
+    const rect = dialStage.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    return Math.atan2(e.clientY - cy, e.clientX - cx) * (180 / Math.PI);
+  }
+
+  dialStage.addEventListener("pointerdown", (e) => {
+    if (e.target.closest(".dial-hub")) return;
+    isDragging = true;
+    wasDragged = false;
+    dialRotor.style.transition = "none";
+    dragStartPointerAngle = getPointerAngle(e);
+    dragStartRotorAngle = currentAngle;
+    dialStage.setPointerCapture(e.pointerId);
+  });
+
+  dialStage.addEventListener("pointermove", (e) => {
+    if (!isDragging) return;
+    const nowAngle = getPointerAngle(e);
+    let delta = nowAngle - dragStartPointerAngle;
+    if (Math.abs(delta) > 4) wasDragged = true;
+    currentAngle = dragStartRotorAngle + delta;
+    const nextIdx = normalizeIndex(currentAngle);
+    if (nextIdx !== selectedIndex) {
+      selectedIndex = nextIdx;
+      playTone(460 + selectedIndex * 15, 0.035, "sine", 0.025);
+    }
+    updateDialVisuals();
+  });
+
+  function endDrag() {
+    if (!isDragging) return;
+    isDragging = false;
+    selectKwamiByIndex(selectedIndex, true);
+    setTimeout(() => { wasDragged = false; }, 60);
+  }
+
+  dialStage.addEventListener("pointerup", endDrag);
+  dialStage.addEventListener("pointercancel", endDrag);
+
+  window.stepKwami = (delta) => selectKwamiByIndex(selectedIndex + delta, true);
+
+  window.spinRandomKwami = () => {
+    const availableIdxs = KWAMIS.map((k, i) => (!roomState.holders[k.id] ? i : -1)).filter(i => i >= 0);
+    const pool = availableIdxs.length ? availableIdxs : KWAMIS.map((_, i) => i);
+    const target = pool[Math.floor(Math.random() * pool.length)];
+    currentAngle -= 360; // extra spin flair
+    selectKwamiByIndex(target, true);
+  };
+
+  window.onHubTap = () => {
+    const k = KWAMIS[selectedIndex];
+    if (roomState.holders[k.id]) {
+      showToast(lang === "es" ? `${k.name} ya fue elegido por ${roomState.holders[k.id].name}` : `${k.name} is already claimed by ${roomState.holders[k.id].name}`);
+      return;
+    }
+    openProfileModal();
+  };
+
+  function renderSelectedKwamiDetails() {
+    const k = KWAMIS[selectedIndex];
+    const holder = roomState.holders[k.id];
+    const isClaimed = Boolean(holder);
+
+    // Dynamic accent color
+    document.documentElement.style.setProperty("--accent", k.color);
+    document.documentElement.style.setProperty("--accent-glow", k.color + "66");
+
+    // Hub
+    const hub = document.getElementById("dialHub");
+    hub.classList.toggle("claimed-hub", isClaimed);
+    document.getElementById("hubSvg").innerHTML = k.svg;
+    document.getElementById("hubName").textContent = k.name;
+    const hubStatus = document.getElementById("hubStatus");
+    hubStatus.textContent = isClaimed ? I18N[lang].occupied : I18N[lang].available;
+    hubStatus.style.color = isClaimed ? "#fca5a5" : "#86efac";
+
+    // Detail Card
+    const badge = document.getElementById("detailBadge");
+    badge.innerHTML = k.svg;
+    badge.classList.toggle("claimed-badge", isClaimed);
+    document.getElementById("detailName").textContent = k.name;
+
+    const availTag = document.getElementById("detailAvailTag");
+    availTag.className = "kwami-tag " + (isClaimed ? "occupied" : "available");
+    availTag.textContent = isClaimed ? I18N[lang].occupied : I18N[lang].available;
+
+    document.getElementById("detailMiraculous").textContent = lang === "es"
+      ? `Prodigio de ${k.animal_es} · ${k.jewel_es}`
+      : `${k.animal_en} Miraculous · ${k.jewel_en}`;
+    document.getElementById("detailConcept").textContent = lang === "es" ? k.concept_es : k.concept_en;
+    document.getElementById("detailFood").textContent = lang === "es" ? k.food_es : k.food_en;
+    document.getElementById("detailAbility").textContent = lang === "es" ? k.ability_es : k.ability_en;
+    document.getElementById("detailPhrase").textContent = `“${lang === "es" ? k.phrase_es : k.phrase_en}”`;
+
+    document.getElementById("statPowerVal").textContent = `${k.stats.p}/100`;
+    document.getElementById("statAgilityVal").textContent = `${k.stats.a}/100`;
+    document.getElementById("statStrategyVal").textContent = `${k.stats.s}/100`;
+    document.getElementById("statPowerBar").style.width = `${k.stats.p}%`;
+    document.getElementById("statAgilityBar").style.width = `${k.stats.a}%`;
+    document.getElementById("statStrategyBar").style.width = `${k.stats.s}%`;
+
+    const occBanner = document.getElementById("occupiedBanner");
+    if (isClaimed) {
+      occBanner.classList.add("visible");
+      document.getElementById("occupiedBannerText").textContent = lang === "es"
+        ? `Elegido por ${holder.name} (${holder.points || 0} pts). Gira la ruleta para elegir un Kwami disponible.`
+        : `Claimed by ${holder.name} (${holder.points || 0} pts). Spin the wheel to pick an available Kwami.`;
+    } else {
+      occBanner.classList.remove("visible");
+    }
+
+    const cta = document.getElementById("btnChooseKwami");
+    cta.disabled = isClaimed;
+    document.getElementById("btnChooseLabel").textContent = isClaimed
+      ? `${I18N[lang].alreadyTaken} (${holder.name})`
+      : `${I18N[lang].chooseThis} (${k.name})`;
+  }
+
+  /* =========================================================
+     PROFILE MODAL & REGISTRATION
+  ========================================================= */
+  function initEmojiPicker() {
+    const container = document.getElementById("emojiPicker");
+    container.innerHTML = "";
+    EMOJI_AVATARS.forEach(em => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "emoji-opt" + (em === selectedProfileEmoji ? " selected" : "");
+      btn.textContent = em;
+      btn.onclick = () => {
+        uploadedImageData = null;
+        selectedProfileEmoji = em;
+        updateProfilePreview();
+        initEmojiPicker();
+      };
+      container.appendChild(btn);
+    });
+  }
+
+  function updateProfilePreview() {
+    const circle = document.getElementById("profilePreviewCircle");
+    if (uploadedImageData) {
+      circle.innerHTML = `<img src="${uploadedImageData}" alt="avatar"/>`;
+    } else {
+      circle.textContent = selectedProfileEmoji;
+    }
+  }
+
+  window.handleProfileImage = (ev) => {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      // Compress to tiny 96x96 jpeg so it fits cleanly in Firestore/localStorage
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement("canvas");
+        c.width = 96; c.height = 96;
+        const ctx = c.getContext("2d");
+        const minSide = Math.min(img.width, img.height);
+        ctx.drawImage(img, (img.width - minSide)/2, (img.height - minSide)/2, minSide, minSide, 0, 0, 96, 96);
+        uploadedImageData = c.toDataURL("image/jpeg", 0.72);
+        updateProfilePreview();
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  window.removeProfileImage = () => {
+    uploadedImageData = null;
+    document.getElementById("profileImageInput").value = "";
+    updateProfilePreview();
+  };
+
+  window.openProfileModal = () => {
+    const k = KWAMIS[selectedIndex];
+    if (roomState.holders[k.id]) return;
+    document.getElementById("profileKwamiIcon").innerHTML = k.svg;
+    document.getElementById("profileKwamiName").textContent = k.name;
+    document.getElementById("profileKwamiSub").textContent = lang === "es"
+      ? `Prodigio de ${k.animal_es} · ${k.concept_es}`
+      : `${k.animal_en} Miraculous · ${k.concept_en}`;
+    initEmojiPicker();
+    updateProfilePreview();
+    document.getElementById("profileModal").classList.add("open");
+    setTimeout(() => document.getElementById("holderNameInput").focus(), 100);
+  };
+
+  window.confirmHolderRegistration = async () => {
+    const nameInput = document.getElementById("holderNameInput");
+    const name = nameInput.value.trim();
+    if (!name) {
+      showToast(lang === "es" ? "Escribe tu nombre de portador" : "Please enter your holder name");
+      nameInput.focus();
+      return;
+    }
+
+    const k = KWAMIS[selectedIndex];
+    if (roomState.holders[k.id]) {
+      showToast(lang === "es" ? "¡Ups! Alguien acaba de elegir este Kwami." : "Oops! Someone just claimed this Kwami.");
+      closeModal("profileModal");
+      return;
+    }
+
+    roomState.holders[k.id] = {
+      id: "h_" + Date.now(),
+      name,
+      kwamiId: k.id,
+      emoji: selectedProfileEmoji,
+      avatar: uploadedImageData || null,
+      points: 0,
+      purifiedCount: 0,
+      ts: new Date().toISOString()
+    };
+    myHolderKwamiId = k.id;
+    localStorage.setItem(MY_HOLDER_KEY, k.id);
+
+    closeModal("profileModal");
+    await saveState();
+    triggerTransformOverlay(k, name);
+
+    // Automatically navigate to Akumatized & Mini-Game view as requested!
+    setTimeout(() => {
+      switchTab("akuma");
+    }, 1550);
+  };
+
+  window.triggerTransformOverlay = (kwamiObj, holderName) => {
+    const k = kwamiObj || KWAMIS.find(x => x.id === myHolderKwamiId) || KWAMIS[selectedIndex];
+    const h = roomState.holders[k.id];
+    const overlay = document.getElementById("transformOverlay");
+    document.getElementById("transformOverlayIcon").innerHTML = k.svg;
+    document.getElementById("transformOverlayPhrase").textContent = lang === "es" ? k.phrase_es : k.phrase_en;
+    document.getElementById("transformOverlaySub").textContent = `${holderName || (h ? h.name : "Miraculer")} · ${k.name}`;
+    overlay.classList.add("show");
+    playUnlockFanfare();
+    setTimeout(() => overlay.classList.remove("show"), 1600);
+  };
+
+  /* =========================================================
+     STEP 3: AKUMATIZED CHARACTERS & 2-PHASE MINI-GAME
+  ========================================================= */
+  function renderVillains() {
+    const grid = document.getElementById("villainsGrid");
+    grid.innerHTML = "";
+
+    let remainingAkumas = 0;
+    VILLAINS.forEach(v => {
+      const pureInfo = roomState.purified[v.id];
+      const isPure = Boolean(pureInfo);
+      if (!isPure) remainingAkumas++;
+
+      const card = document.createElement("div");
+      card.className = "villain-card" + (isPure ? " purified" : "");
+      card.innerHTML = `
+        <div class="villain-top">
+          <div class="villain-emblem">${isPure ? "🦋" : v.emoji}</div>
+          <div>
+            <div class="villain-name">${v.name}</div>
+            <div class="villain-civil">${v.civil}</div>
+          </div>
+        </div>
+        <span class="villain-status-badge ${isPure ? "pure" : "akuma"}">
+          ${isPure ? (lang === "es" ? "✓ PURIFICADO" : "✓ PURIFIED") : (lang === "es" ? "⚡ AKUMATIZADO" : "⚡ AKUMATIZED")}
+        </span>
+        <div class="villain-details">
+          <div>${lang === "es" ? "Objeto:" : "Object:"} <strong>${lang === "es" ? v.obj_es : v.obj_en}</strong></div>
+          <div>${lang === "es" ? "Amenaza:" : "Threat:"} <strong>${lang === "es" ? v.threat_es : v.threat_en}</strong></div>
+          ${isPure ? `<div style="color:#86efac;">${lang === "es" ? "Purificado por:" : "Purified by:"} <strong>${escapeHtml(pureInfo.byName)}</strong></div>` : ""}
+        </div>
+        <button class="purify-btn ${isPure ? "replay" : ""}" onclick="startPurifyGame('${v.id}')">
+          ${isPure ? (lang === "es" ? "↺ Volver a jugar" : "↺ Play again") : (lang === "es" ? "✨ Desakumatizar (+150 pts)" : "✨ De-akumatize (+150 pts)")}
+        </button>
+      `;
+      grid.appendChild(card);
+    });
+
+    document.getElementById("akumaCountBadge").textContent = remainingAkumas;
+  }
+
+  // Active Hero Banner
+  function renderActiveHeroBanner() {
+    const banner = document.getElementById("activeHeroBanner");
+    const holder = myHolderKwamiId ? roomState.holders[myHolderKwamiId] : null;
+    if (!holder) {
+      banner.style.display = "none";
+      return;
+    }
+    const k = KWAMIS.find(x => x.id === holder.kwamiId) || KWAMIS[0];
+    banner.style.display = "flex";
+    const av = document.getElementById("bannerAvatar");
+    av.innerHTML = holder.avatar ? `<img src="${holder.avatar}" alt=""/>` : (holder.emoji || "🐞");
+    document.getElementById("bannerHolderName").textContent = holder.name;
+    document.getElementById("bannerHolderKwami").textContent = `Kwami: ${k.name} (${lang === "es" ? k.concept_es : k.concept_en})`;
+    document.getElementById("bannerHeroPoints").textContent = `⭐ ${holder.points || 0} pts`;
+  }
+
+  /* ---- MINI-GAME ENGINE ---- */
+  let activeVillain = null;
+  let p1Hp = 100, p1MaxHp = 100, p1Time = 12, p1TimerInt = null;
+  let p2Hits = 0, p2Time = 18, p2AnimFrame = null, p2LastTs = 0;
+  let akumaObj = { x: 250, y: 145, vx: 170, vy: 135, r: 26, wing: 0 };
+  let particles = [];
+  let yoyoWave = null;
+
+  window.startPurifyGame = (villainId) => {
+    activeVillain = VILLAINS.find(v => v.id === villainId);
+    if (!activeVillain) return;
+
+    document.getElementById("gameVillainTitle").textContent = (lang === "es" ? "Purificar a " : "Purify ") + activeVillain.name;
+    document.getElementById("gameVillainSub").textContent = (lang === "es" ? "Objeto akumatizado: " : "Akumatized object: ") + (lang === "es" ? activeVillain.obj_es : activeVillain.obj_en);
+
+    document.getElementById("gamePhase1").style.display = "block";
+    document.getElementById("gamePhase2").style.display = "none";
+    document.getElementById("gameResult").style.display = "none";
+
+    p1MaxHp = activeVillain.hp;
+    p1Hp = p1MaxHp;
+    p1Time = 12.0;
+    document.getElementById("cursedObjectEmoji").textContent = activeVillain.emoji;
+    updatePhase1UI();
+
+    document.getElementById("gameModal").classList.add("open");
+
+    clearInterval(p1TimerInt);
+    p1TimerInt = setInterval(() => {
+      p1Time = Math.max(0, p1Time - 0.1);
+      updatePhase1UI();
+      if (p1Time <= 0) {
+        clearInterval(p1TimerInt);
+        showGameResult(false);
+      }
+    }, 100);
+  };
+
+  function updatePhase1UI() {
+    const pct = Math.max(0, Math.round((p1Hp / p1MaxHp) * 100));
+    document.getElementById("p1HpText").textContent = `${pct}%`;
+    document.getElementById("p1HpBar").style.width = `${pct}%`;
+    document.getElementById("p1TimerText").textContent = `${p1Time.toFixed(1)}s`;
+    document.getElementById("p1TimerBar").style.width = `${(p1Time / 12) * 100}%`;
+  }
+
+  window.hitCursedObject = () => {
+    if (p1Hp <= 0 || p1Time <= 0) return;
+    // Kwami power bonus!
+    const myK = KWAMIS.find(x => x.id === myHolderKwamiId);
+    const dmg = myK ? Math.round(9 + (myK.stats.p - 70) * 0.22) : 11;
+    p1Hp = Math.max(0, p1Hp - dmg);
+    playTone(260 + (100 - (p1Hp / p1MaxHp) * 100) * 4, 0.06, "square", 0.05);
+
+    const btn = document.getElementById("cursedObjectBtn");
+    btn.classList.remove("hit");
+    void btn.offsetWidth;
+    btn.classList.add("hit");
+    updatePhase1UI();
+
+    if (p1Hp <= 0) {
+      clearInterval(p1TimerInt);
+      playTone(880, 0.18, "triangle", 0.09);
+      setTimeout(startPhase2, 320);
+    }
+  };
+
+  function startPhase2() {
+    document.getElementById("gamePhase1").style.display = "none";
+    document.getElementById("gamePhase2").style.display = "block";
+    p2Hits = 0;
+    p2Time = 18.0;
+    particles = [];
+    yoyoWave = null;
+    akumaObj = { x: 250, y: 145, vx: 175, vy: 145, r: 28, wing: 0 };
+    document.getElementById("p2HitsText").textContent = (lang === "es" ? "Capturas: " : "Catches: ") + "0 / 3";
+    p2LastTs = performance.now();
+    cancelAnimationFrame(p2AnimFrame);
+    p2AnimFrame = requestAnimationFrame(loopPhase2);
+  }
+
+  const akumaCanvas = document.getElementById("akumaCanvas");
+  const aCtx = akumaCanvas.getContext("2d");
+
+  function loopPhase2(ts) {
+    const dt = Math.min(0.05, (ts - p2LastTs) / 1000);
+    p2LastTs = ts;
+    p2Time = Math.max(0, p2Time - dt);
+    document.getElementById("p2TimerText").textContent = `${p2Time.toFixed(1)}s`;
+
+    if (p2Time <= 0) {
+      showGameResult(false);
+      return;
+    }
+
+    const w = akumaCanvas.width, h = akumaCanvas.height;
+
+    // Move Akuma with evasive flutter
+    akumaObj.wing += dt * 15;
+    akumaObj.x += akumaObj.vx * dt;
+    akumaObj.y += akumaObj.vy * dt + Math.sin(akumaObj.wing * 0.5) * 1.4;
+
+    if (akumaObj.x < 34 || akumaObj.x > w - 34) {
+      akumaObj.vx *= -1;
+      akumaObj.x = Math.max(34, Math.min(w - 34, akumaObj.x));
+    }
+    if (akumaObj.y < 34 || akumaObj.y > h - 34) {
+      akumaObj.vy *= -1;
+      akumaObj.y = Math.max(34, Math.min(h - 34, akumaObj.y));
+    }
+
+    // Draw background
+    aCtx.clearRect(0, 0, w, h);
+    aCtx.fillStyle = "rgba(15, 8, 28, 0.9)";
+    aCtx.fillRect(0, 0, w, h);
+
+    // Subtle grid rings
+    aCtx.strokeStyle = "rgba(168, 85, 247, 0.14)";
+    aCtx.lineWidth = 1;
+    aCtx.beginPath();
+    aCtx.arc(w/2, h/2, 95, 0, Math.PI * 2);
+    aCtx.stroke();
+
+    // Draw particles
+    particles = particles.filter(p => p.life > 0);
+    particles.forEach(p => {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.life -= dt * 2.2;
+      aCtx.globalAlpha = Math.max(0, p.life);
+      aCtx.fillStyle = p.color;
+      aCtx.beginPath();
+      aCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      aCtx.fill();
+    });
+    aCtx.globalAlpha = 1;
+
+    // Draw Yo-yo capture ring if clicked
+    if (yoyoWave) {
+      yoyoWave.r += dt * 180;
+      yoyoWave.alpha -= dt * 2.4;
+      if (yoyoWave.alpha <= 0) {
+        yoyoWave = null;
+      } else {
+        aCtx.strokeStyle = `rgba(244, 63, 94, ${yoyoWave.alpha})`;
+        aCtx.lineWidth = 4;
+        aCtx.beginPath();
+        aCtx.arc(yoyoWave.x, yoyoWave.y, yoyoWave.r, 0, Math.PI * 2);
+        aCtx.stroke();
+      }
+    }
+
+    // Draw Akuma Dark Butterfly
+    const flap = Math.abs(Math.sin(akumaObj.wing)) * 0.65 + 0.35;
+    aCtx.save();
+    aCtx.translate(akumaObj.x, akumaObj.y);
+
+    // Purple dark aura
+    const aura = aCtx.createRadialGradient(0, 0, 4, 0, 0, 34);
+    aura.addColorStop(0, "rgba(192, 132, 252, 0.75)");
+    aura.addColorStop(1, "rgba(88, 28, 135, 0)");
+    aCtx.fillStyle = aura;
+    aCtx.beginPath();
+    aCtx.arc(0, 0, 34, 0, Math.PI * 2);
+    aCtx.fill();
+
+    // Left & Right Wings
+    aCtx.fillStyle = "#1e1033";
+    aCtx.strokeStyle = "#c084fc";
+    aCtx.lineWidth = 2;
+
+    aCtx.beginPath();
+    aCtx.ellipse(-13 * flap, -5, 14 * flap, 10, -0.35, 0, Math.PI * 2);
+    aCtx.ellipse(-10 * flap, 8, 10 * flap, 7, 0.35, 0, Math.PI * 2);
+    aCtx.fill(); aCtx.stroke();
+
+    aCtx.beginPath();
+    aCtx.ellipse(13 * flap, -5, 14 * flap, 10, 0.35, 0, Math.PI * 2);
+    aCtx.ellipse(10 * flap, 8, 10 * flap, 7, -0.35, 0, Math.PI * 2);
+    aCtx.fill(); aCtx.stroke();
+
+    // Body
+    aCtx.fillStyle = "#09090d";
+    aCtx.beginPath();
+    aCtx.ellipse(0, 0, 3.2, 12, 0, 0, Math.PI * 2);
+    aCtx.fill();
+    aCtx.restore();
+
+    p2AnimFrame = requestAnimationFrame(loopPhase2);
+  }
+
+  akumaCanvas.addEventListener("pointerdown", (e) => {
+    if (document.getElementById("gamePhase2").style.display === "none") return;
+    const rect = akumaCanvas.getBoundingClientRect();
+    const scaleX = akumaCanvas.width / rect.width;
+    const scaleY = akumaCanvas.height / rect.height;
+    const px = (e.clientX - rect.left) * scaleX;
+    const py = (e.clientY - rect.top) * scaleY;
+
+    yoyoWave = { x: px, y: py, r: 8, alpha: 1 };
+    const dist = Math.hypot(px - akumaObj.x, py - akumaObj.y);
+
+    if (dist <= akumaObj.r + 22) {
+      p2Hits++;
+      playTone(620 + p2Hits * 150, 0.14, "triangle", 0.09);
+      for (let i = 0; i < 18; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 60 + Math.random() * 140;
+        particles.push({ x: akumaObj.x, y: akumaObj.y, vx: Math.cos(ang)*spd, vy: Math.sin(ang)*spd, life: 1, size: 3 + Math.random()*3, color: i % 2 ? "#fde047" : "#f43f5e" });
+      }
+      // Speed up butterfly slightly
+      akumaObj.vx = (akumaObj.vx > 0 ? -1 : 1) * (Math.abs(akumaObj.vx) + 42);
+      akumaObj.vy = (Math.random() > 0.5 ? 1 : -1) * (Math.abs(akumaObj.vy) + 32);
+
+      document.getElementById("p2HitsText").textContent = (lang === "es" ? "Capturas: " : "Catches: ") + `${p2Hits} / 3`;
+
+      if (p2Hits >= 3) {
+        cancelAnimationFrame(p2AnimFrame);
+        showGameResult(true);
+      }
+    } else {
+      playTone(190, 0.07, "sine", 0.04);
+    }
+  });
+
+  async function showGameResult(won) {
+    clearInterval(p1TimerInt);
+    cancelAnimationFrame(p2AnimFrame);
+    document.getElementById("gamePhase1").style.display = "none";
+    document.getElementById("gamePhase2").style.display = "none";
+    document.getElementById("gameResult").style.display = "block";
+
+    if (won) {
+      playUnlockFanfare();
+      document.getElementById("resultIcon").textContent = "🦋";
+      document.getElementById("resultTitle").textContent = lang === "es" ? "¡Akuma Purificado!" : "Akuma Purified!";
+      document.getElementById("resultDesc").textContent = lang === "es"
+        ? `“¡Adiós, mariposita!” ${activeVillain.civil} está a salvo. Has ganado +150 Puntos de Héroe.`
+        : `“Bye-bye, little butterfly!” ${activeVillain.civil} is safe. You earned +150 Hero Points.`;
+
+      const holder = myHolderKwamiId ? roomState.holders[myHolderKwamiId] : null;
+      const byName = holder ? holder.name : "Miraculer";
+
+      if (!roomState.purified[activeVillain.id] && holder) {
+        holder.points = (holder.points || 0) + 150;
+        holder.purifiedCount = (holder.purifiedCount || 0) + 1;
+      } else if (holder) {
+        // Bonus replay points
+        holder.points = (holder.points || 0) + 50;
+      }
+
+      roomState.purified[activeVillain.id] = {
+        byName,
+        kwamiId: myHolderKwamiId || "tikki",
+        ts: new Date().toISOString()
+      };
+      await saveState();
+    } else {
+      playTone(150, 0.3, "sawtooth", 0.07);
+      document.getElementById("resultIcon").textContent = "💨";
+      document.getElementById("resultTitle").textContent = lang === "es" ? "¡El Akuma escapó!" : "The Akuma escaped!";
+      document.getElementById("resultDesc").textContent = lang === "es"
+        ? `${activeVillain.name} logró huir. ¡Inténtalo de nuevo para salvar París!`
+        : `${activeVillain.name} got away. Try again to save Paris!`;
+    }
+  }
+
+  window.closeGameModal = () => {
+    clearInterval(p1TimerInt);
+    cancelAnimationFrame(p2AnimFrame);
+    closeModal("gameModal");
+  };
+
+  window.resetAkumatized = async () => {
+    roomState.purified = {};
+    await saveState();
+    showToast(lang === "es" ? "Todos los akumatizados han reaparecido" : "All villains are akumatized again");
+  };
+
+  /* =========================================================
+     REGISTRY & STATUS STRIP RENDERING
+  ========================================================= */
+  function renderStatusStrip() {
+    const strip = document.getElementById("statusDots");
+    strip.innerHTML = "";
+    const claimedCount = Object.keys(roomState.holders).length;
+    document.getElementById("confirmedCounter").textContent = I18N[lang].confirmedOf(claimedCount);
+    document.getElementById("registryCountBadge").textContent = claimedCount;
+
+    KWAMIS.forEach((k, idx) => {
+      const holder = roomState.holders[k.id];
+      const item = document.createElement("div");
+      item.className = "status-dot-item" + (holder ? (k.id === myHolderKwamiId ? " mine" : " claimed") : "");
+      item.textContent = holder ? "✓" : "?";
+      item.title = holder ? `${k.name}: ${holder.name}` : `${k.name}: ${I18N[lang].available}`;
+      item.onclick = () => {
+        if (!boxUnlocked) return;
+        switchTab("roulette");
+        selectKwamiByIndex(idx, true);
+      };
+      strip.appendChild(item);
+    });
+  }
+
+  function populateKwamiFilter() {
+    const sel = document.getElementById("registryFilterKwami");
+    const prev = sel.value;
+    sel.innerHTML = `<option value="">${lang === "es" ? "Todos los Kwamis" : "All Kwamis"}</option>`;
+    KWAMIS.forEach(k => {
+      const opt = document.createElement("option");
+      opt.value = k.id;
+      opt.textContent = k.name;
+      sel.appendChild(opt);
+    });
+    sel.value = prev;
+  }
+
+  window.renderRegistry = () => {
+    const list = document.getElementById("holdersList");
+    const q = (document.getElementById("registrySearch").value || "").toLowerCase().trim();
+    const kwFilter = document.getElementById("registryFilterKwami").value;
+
+    const entries = Object.values(roomState.holders)
+      .sort((a, b) => (b.points || 0) - (a.points || 0) || new Date(b.ts) - new Date(a.ts))
+      .filter(h => {
+        if (kwFilter && h.kwamiId !== kwFilter) return false;
+        if (q && !h.name.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+    if (!entries.length) {
+      list.innerHTML = `<div class="empty-state">${lang === "es" ? "Aún no hay portadores registrados. ¡Elige un Kwami en la ruleta para aparecer aquí!" : "No holders registered yet. Pick a Kwami on the wheel to appear here!"}</div>`;
+      return;
+    }
+
+    list.innerHTML = "";
+    entries.forEach((h, i) => {
+      const k = KWAMIS.find(x => x.id === h.kwamiId) || KWAMIS[0];
+      const row = document.createElement("div");
+      row.className = "holder-row";
+      const dateStr = h.ts ? new Date(h.ts).toLocaleString(lang === "es" ? "es-CO" : "en-US", { month:"short", day:"numeric", hour:"2-digit", minute:"2-digit" }) : "";
+      row.innerHTML = `
+        <div class="holder-left">
+          <div class="avatar-circle" style="border-color:${k.color};">
+            ${h.avatar ? `<img src="${h.avatar}" alt=""/>` : (h.emoji || "✨")}
+          </div>
+          <div>
+            <div class="holder-meta-name">
+              <span>#${i + 1} ${escapeHtml(h.name)}</span>
+              <span class="kwami-tag" style="border-color:${k.color};color:#fff;">${k.name}</span>
+            </div>
+            <div class="holder-meta-sub">
+              ${lang === "es" ? k.concept_es : k.concept_en} · ${dateStr}
+            </div>
+          </div>
+        </div>
+        <div class="holder-right">
+          <span class="hero-pts-pill" style="font-size:12px;padding:4px 10px;">⭐ ${h.points || 0} pts</span>
+          <button class="icon-btn" style="height:30px;color:#fca5a5;" onclick="releaseKwami('${h.kwamiId}')" title="Liberar Kwami">✕</button>
+        </div>
+      `;
+      list.appendChild(row);
+    });
+  };
+
+  window.releaseKwami = async (kwamiId) => {
+    const h = roomState.holders[kwamiId];
+    if (!h) return;
+    if (!confirm(lang === "es" ? `¿Liberar el Kwami de ${h.name}?` : `Release ${h.name}'s Kwami?`)) return;
+    delete roomState.holders[kwamiId];
+    if (myHolderKwamiId === kwamiId) {
+      myHolderKwamiId = null;
+      localStorage.removeItem(MY_HOLDER_KEY);
+    }
+    await saveState();
+    showToast(lang === "es" ? "Kwami liberado" : "Kwami released");
+  };
+
+  /* =========================================================
+     SHARE / INVITE & FIREBASE MODAL
+  ========================================================= */
+  function buildShareUrl() {
+    const base = window.location.href.split("#")[0];
+    if (fbDb) return base;
+    // Strip heavy base64 images from hash link to keep URL short
+    const lightHolders = {};
+    Object.entries(roomState.holders).forEach(([k, v]) => {
+      lightHolders[k] = { ...v, avatar: null };
+    });
+    const payload = { holders: lightHolders, purified: roomState.purified };
+    const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+    return `${base}#state=${encodeURIComponent(encoded)}`;
+  }
+
+  window.openInviteModal = () => document.getElementById("inviteModal").classList.add("open");
+  window.openFirebaseModal = () => document.getElementById("firebaseModal").classList.add("open");
+  window.closeModal = (id) => document.getElementById(id).classList.remove("open");
+
+  window.shareWhatsApp = () => {
+    const url = buildShareUrl();
+    const txt = lang === "es"
+      ? `¡Abre la Caja de los Kwamis de Marinette, elige tu prodigio y ayúdame a desakumatizar París! 🐞✨ ${url}`
+      : `Open Marinette's Miracle Box, choose your Kwami and help me purify Paris! 🐞✨ ${url}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, "_blank");
+  };
+
+  window.copyShareLink = async () => {
+    const url = buildShareUrl();
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast(lang === "es" ? "¡Enlace copiado al portapapeles!" : "Link copied to clipboard!");
+    } catch (_) {
+      prompt(lang === "es" ? "Copia este enlace:" : "Copy this link:", url);
+    }
+  };
+
+  window.saveFirebaseConfig = async () => {
+    const raw = document.getElementById("firebaseConfigInput").value.trim();
+    const roomId = (document.getElementById("roomIdInput").value || "miraculers-paris-01").trim();
+    try {
+      const parsed = JSON.parse(raw);
+      if (!parsed.apiKey || !parsed.projectId) throw new Error("Missing keys");
+      localStorage.setItem(FB_CFG_KEY, JSON.stringify({ roomId, config: parsed }));
+      closeModal("firebaseModal");
+      await initFirebaseIfConfigured();
+    } catch (_) {
+      showToast("JSON inválido. Asegúrate de incluir apiKey y projectId.");
+    }
+  };
+
+  window.clearFirebaseConfig = async () => {
+    localStorage.removeItem(FB_CFG_KEY);
+    document.getElementById("firebaseConfigInput").value = "";
+    if (fbUnsub) { fbUnsub(); fbUnsub = null; }
+    fbDb = null;
+    closeModal("firebaseModal");
+    await initFirebaseIfConfigured();
+    showToast("Modo local activado");
+  };
+
+  /* =========================================================
+     NAVIGATION, LANGUAGE & HELPERS
+  ========================================================= */
+  window.switchTab = (tabName) => {
+    document.querySelectorAll(".nav-tab").forEach(t => t.classList.toggle("active", t.dataset.tab === tabName));
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    const map = { roulette: "screenRoulette", akuma: "screenAkuma", registry: "screenRegistry" };
+    document.getElementById(map[tabName]).classList.add("active");
+    if (tabName === "roulette") buildDialNodes();
+  };
+
+  window.setLang = (newLang) => {
+    lang = newLang;
+    document.getElementById("langES").classList.toggle("active", lang === "es");
+    document.getElementById("langEN").classList.toggle("active", lang === "en");
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const key = el.dataset.i18n;
+      if (I18N[lang][key] && typeof I18N[lang][key] === "string") {
+        el.textContent = I18N[lang][key];
+      }
+    });
+    populateKwamiFilter();
+    refreshAllUI();
+  };
+
+  function refreshAllUI() {
+    renderStatusStrip();
+    updateDialVisuals();
+    renderActiveHeroBanner();
+    renderVillains();
+    renderRegistry();
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2700);
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, s => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[s]));
+  }
+
+  window.addEventListener("resize", () => {
+    if (document.getElementById("screenRoulette").classList.contains("active")) {
+      buildDialNodes();
+    }
+  });
+
+  // BOOTSTRAP
+  loadLocalState();
+  populateKwamiFilter();
+  buildDialNodes();
+  refreshAllUI();
+  initFirebaseIfConfigured();
+</script>
+</body>
+</html>
